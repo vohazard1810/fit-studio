@@ -1,0 +1,10 @@
+{
+  "name": "FIT STUDIO — Tập tại nhà",
+  "short_name": "FIT STUDIO",
+  "description": "Nhật ký tập cá nhân, lịch tập và hướng dẫn dụng cụ",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#ffffff",
+  "orientation": "portrait"
+}
