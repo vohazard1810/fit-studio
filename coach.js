@@ -91,8 +91,11 @@ function renderCoachedBand(ctx,ox,vw,vh,ex,t,front){
       elbows=hands.map((h,i)=>athleteBend(shoulders[i],h,34,34,1));
     }else{
       if(type==='squat'){hip=pt(166-25*t,139+29*t);shoulder=pt(hip.x+6+15*t,hip.y-59);}
-      if(type==='bent_row'||type==='rdl'){
-        const hinge=type==='rdl'?t:1;hip=pt(159-10*hinge,139);shoulder=pt(162+49*hinge,80+30*hinge);
+      if(type==='bent_row'){hip=pt(149,139);shoulder=pt(211,110);}
+      if(type==='rdl'){
+        // Keep the legs nearly extended: motion comes from the hip, not a squat.
+        hip=pt(159-12*t,120);feet=[pt(153,210),pt(169,210)];
+        shoulder=pt(hip.x+3+50*t,hip.y-59+35*t);
       }
       if(type==='lunge'){hip=pt(167,143+24*t);shoulder=pt(169,hip.y-59);feet=[pt(118,209),pt(217,210)];}
       knees=feet.map((f,i)=>athleteBend(pt(hip.x+(i?5:-5),hip.y),f,47,45,type==='lunge'&&i===0?1:-1));
