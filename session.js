@@ -1,5 +1,5 @@
 /* Session navigation never marks skipped exercises complete. */
-function kitEquipment(ex){return ex.equip.includes('tạ')?'TẠ 2 KG':ex.boardColor&&ex.boardColor!=='none'?'BÀN':ex.equip.includes('Dây')?'DÂY VÒNG':ex.animType.startsWith('gripper')?'KÌM':'THẢM';}
+function kitEquipment(ex){return ex.animType==='rest'?'PHỤC HỒI':ex.equip.includes('tạ')?'TẠ 2 KG':ex.boardColor&&ex.boardColor!=='none'?'BÀN':ex.equip.includes('Dây')?'DÂY VÒNG':ex.animType.startsWith('gripper')?'KÌM':'THẢM';}
 function kitDay(){return getActiveScheduleDays()[appState.selectedDayIndex];}
 function kitMove(delta){const list=kitDay().exercises,next=appState.selectedExerciseIndex+delta;if(next>=list.length){kitSummary();return;}if(next<0)return;stopTimerInterval();selectExercise(next);saveState();}
 nextExercise=function(){kitMove(1);};
@@ -24,6 +24,7 @@ function kitSessionRefresh(){
   $('kitSideNote').textContent='Một hiệp gồm đủ hai bên. Ghi số lần/giây của bên ít hơn; không cộng hai bên.';
   const equipment=[...new Set(list.map(e=>kitEquipment(e)))];$('studioEquipment').textContent=equipment.join(' · ');
   $('kitTime').textContent=appState.timeSlot==='evening'?'BỤNG / 10–15 PHÚT':'BUỔI CHÍNH / 30–40 PHÚT';
+  if(appState.timeSlot==='evening')$('studioPlanNote').textContent='Bụng · Tối thứ 2, 4, 6 · Các tối khác nghỉ';
   $('studioStart').setAttribute('onclick','kitContinue()');
 }
 const kitStudioRefresh=studioRefresh;

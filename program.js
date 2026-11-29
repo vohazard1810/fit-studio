@@ -9,6 +9,7 @@ const KIT_GRIPS={
   lunge:{anchor:'Chỉ đế chân trước giẫm đoạn dưới',left:'Tay trái: giữ 1 nhánh cạnh hông',right:'Tay phải: giữ 1 nhánh cạnh hông',note:'Giữ nguyên chân trước khi hạ người; xong cả hai bên mới tính một hiệp.'}
 };
 Object.assign(COACH_GUIDES,{
+  db_press:{setup:['Mỗi tay một tạ 2 kg, nắm kín cán. Đưa tạ ngang vai, khuỷu bên dưới cổ tay.','Đứng vững và giữ sườn ổn định. Không cầm thêm dây trong biến thể này.'],start:'Tạ ở ngang vai, cổ tay thẳng; lòng bàn tay hướng về trước hoặc hơi vào nhau.',effort:'Đẩy hai tạ lên trong tầm thoải mái, không ngửa lưng để lấy đà.',return:'Hạ chậm về ngang vai. Giữ bụng ổn định và thở đều.',check:'Nếu 20 lần vẫn rất nhẹ, biến thể này sẽ hạn chế tăng tải; dùng dây khi có thể chuẩn bị thoải mái và giữ form.',diagram:'dumbbells',camera:'front',action:'Đẩy hai tạ'},
   db_lateral:{setup:['Hai tạ 2 kg: mỗi tay một tạ, ngón cái ôm quanh cán, lòng tay hướng vào đùi.','Đứng vững; khuỷu hơi mềm, hai tay hơi chếch trước thân.'],start:'Hai tạ cạnh đùi. Giữ cổ tay thẳng và vai thả xuống.',effort:'Nâng hai tay sang bên tới gần ngang vai trong tầm thoải mái; không nhún vai hoặc vung người.',return:'Hạ chậm khoảng 2 giây về cạnh đùi.',check:'Nếu phải vung thân, giảm tầm nâng hoặc tập không tạ. Không cố nâng quá vai.',diagram:'dumbbells',camera:'front',action:'Nâng ngang'},
   db_reverse_fly:{setup:['Mỗi tay một tạ 2 kg, nắm kín cán; không cầm dây cùng lúc.','Chùng gối nhẹ, gập tại hông và giữ lưng trung lập.'],start:'Hai tay thả dưới vai, lòng bàn tay hướng vào nhau; khuỷu mềm.',effort:'Mở hai tay sang bên trong tầm thoải mái, không dựng lưng hoặc nhún vai.',return:'Khép tay chậm về dưới vai, không để tạ va nhau.',check:'Nếu khó giữ hông/lưng ổn định, bỏ tạ và tập động tác không tải trước.',diagram:'dumbbells',camera:'front',action:'Mở vai sau'},
   db_split_squat:{setup:['Một chân trước, một chân sau trên hai đường song song. Không bước đổi chân trong từng lần.','Mỗi tay một tạ 2 kg cạnh hông; nếu chưa vững, bỏ tạ và chạm nhẹ tường.'],start:'Thân cao, chân trước bám sàn, gót sau nhấc tự nhiên.',effort:'Gập cả hai gối để hạ người thẳng xuống trong tầm kiểm soát được.',return:'Đạp chân trước để đứng lên. Tập đủ số lần, đổi chân rồi mới tính xong một hiệp.',check:'Gối hướng theo mũi chân; không phải chạm gối xuống sàn. Ghi số lần của bên ít hơn.',diagram:'dumbbells',camera:'side',action:'Hạ người'},
@@ -28,7 +29,7 @@ applyTrainingPlan=function(){
   MORNING_DAYS.forEach((d,i)=>{
     if(i===6)return;
     if(i%3===0){
-      const press=band(i,'overhead_press',2,'8–15 lần','Đẩy vai với vòng dây','Vai trước • Tay sau');
+      const press=personal.pressOption==='dumbbells'?db(i,'db_press',2,'12–20 lần','Đẩy vai với hai tạ','Vai trước • Tay sau'):band(i,'overhead_press',2,'8–15 lần','Đẩy vai với vòng dây','Vai trước • Tay sau');
       d.exercises=[board(i,'blue',3),press,db(i,'db_lateral',2,'12–20 lần','Nâng tạ sang ngang','Vai giữa'),board(i,'green',2)];
       if(i===3)d.exercises=[press,d.exercises[0],d.exercises[2],d.exercises[3]];
     }else if(i%3===1){
@@ -37,6 +38,7 @@ applyTrainingPlan=function(){
       d.exercises=[row,bent,db(i,'db_reverse_fly',2,'12–20 lần','Mở vai sau với tạ','Vai sau'),band(i,'bicep_curl',2,'10–20 lần','Cuốn tay trước với vòng dây','Tay trước'),{...GRIPPER_5_EXERCISES[0],id:`kit9_${i}_grip`,name:'Bóp kìm • Lần lượt hai tay',sets:2,reps:'10–15 lần / mỗi tay',restSec:60}];
       if(i===4){d.exercises[0].sets=2;d.exercises[1].sets=3;[d.exercises[0],d.exercises[1]]=[d.exercises[1],d.exercises[0]];}
     }else{
+      d.tag='Chân • Đùi, mông, bắp chân';
       const squat=band(i,'squat',3,'10–20 lần','Squat với vòng dây','Đùi trước • Mông');
       const hinge=band(i,'rdl',3,'10–20 lần','Gập hông với vòng dây','Đùi sau • Mông');
       const split=db(i,'db_split_squat',2,'8–15 lần / mỗi chân','Split squat với hai tạ','Đùi trước • Mông');
