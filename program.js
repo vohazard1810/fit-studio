@@ -1,0 +1,56 @@
+/* Equipment-based plan. Generic exercise prescriptions; no personal records. */
+const KIT_GRIPS={
+  overhead_press:{anchor:'Đoạn dưới nằm dưới hai đế giày',left:'Tay trái: nắm 1 nhánh bên trái',right:'Tay phải: nắm 1 nhánh bên phải',note:'Một vòng dây kín, hai tay cùng đẩy. Không chập đôi dây vào mỗi tay. Phần nối trên giữa hai tay để chùng.'},
+  seated_row:{anchor:'Đoạn dưới vòng qua giữa hai đế giày',left:'Tay trái: nắm 1 nhánh đi từ chân trái',right:'Tay phải: nắm 1 nhánh đi từ chân phải',note:'Kéo hai tay cùng lúc. Giữ giày và dây chắc; không móc vào mũi chân. Phần nối còn lại ở giữa hai tay để chùng.'},
+  bent_row:{anchor:'Giẫm đoạn dưới bằng cả hai đế giày',left:'Tay trái: nắm 1 nhánh bên trái',right:'Tay phải: nắm 1 nhánh bên phải',note:'Kéo hai tay cùng lúc, mỗi tay một lớp dây. Không gập vòng dây làm đôi để tăng lực.'},
+  bicep_curl:{anchor:'Giẫm đoạn dưới bằng hai đế giày',left:'Tay trái: 1 nhánh, lòng tay ra trước',right:'Tay phải: 1 nhánh, lòng tay ra trước',note:'Hai tay cuốn cùng lúc; mỗi tay một lớp dây. Không quấn dây quanh cổ tay để rút ngắn.'},
+  squat:{anchor:'Giẫm đoạn dưới bằng hai đế giày',left:'Tay trái: 1 nhánh, giữ trước vai trái',right:'Tay phải: 1 nhánh, giữ trước vai phải',note:'Phần nối trên nằm phía trước, không vòng qua cổ. Nếu dây không lên vai thoải mái, dùng squat tay không.'},
+  rdl:{anchor:'Giẫm đoạn dưới bằng cả hai đế giày',left:'Tay trái: 1 nhánh ngoài chân trái',right:'Tay phải: 1 nhánh ngoài chân phải',note:'Tay giữ dây gần đùi, không cuốn vào cổ tay. Đứng lên kéo căng dây; hạ xuống dây bớt căng là bình thường.'},
+  lunge:{anchor:'Chỉ đế chân trước giẫm đoạn dưới',left:'Tay trái: giữ 1 nhánh cạnh hông',right:'Tay phải: giữ 1 nhánh cạnh hông',note:'Giữ nguyên chân trước khi hạ người; xong cả hai bên mới tính một hiệp.'}
+};
+Object.assign(COACH_GUIDES,{
+  db_lateral:{setup:['Hai tạ 2 kg: mỗi tay một tạ, ngón cái ôm quanh cán, lòng tay hướng vào đùi.','Đứng vững; khuỷu hơi mềm, hai tay hơi chếch trước thân.'],start:'Hai tạ cạnh đùi. Giữ cổ tay thẳng và vai thả xuống.',effort:'Nâng hai tay sang bên tới gần ngang vai trong tầm thoải mái; không nhún vai hoặc vung người.',return:'Hạ chậm khoảng 2 giây về cạnh đùi.',check:'Nếu phải vung thân, giảm tầm nâng hoặc tập không tạ. Không cố nâng quá vai.',diagram:'dumbbells',camera:'front',action:'Nâng ngang'},
+  db_reverse_fly:{setup:['Mỗi tay một tạ 2 kg, nắm kín cán; không cầm dây cùng lúc.','Chùng gối nhẹ, gập tại hông và giữ lưng trung lập.'],start:'Hai tay thả dưới vai, lòng bàn tay hướng vào nhau; khuỷu mềm.',effort:'Mở hai tay sang bên trong tầm thoải mái, không dựng lưng hoặc nhún vai.',return:'Khép tay chậm về dưới vai, không để tạ va nhau.',check:'Nếu khó giữ hông/lưng ổn định, bỏ tạ và tập động tác không tải trước.',diagram:'dumbbells',camera:'front',action:'Mở vai sau'},
+  db_split_squat:{setup:['Một chân trước, một chân sau trên hai đường song song. Không bước đổi chân trong từng lần.','Mỗi tay một tạ 2 kg cạnh hông; nếu chưa vững, bỏ tạ và chạm nhẹ tường.'],start:'Thân cao, chân trước bám sàn, gót sau nhấc tự nhiên.',effort:'Gập cả hai gối để hạ người thẳng xuống trong tầm kiểm soát được.',return:'Đạp chân trước để đứng lên. Tập đủ số lần, đổi chân rồi mới tính xong một hiệp.',check:'Gối hướng theo mũi chân; không phải chạm gối xuống sàn. Ghi số lần của bên ít hơn.',diagram:'dumbbells',camera:'side',action:'Hạ người'},
+  db_calf:{setup:['Mỗi tay một tạ 2 kg cạnh thân. Đứng trên nền phẳng.','Nếu cần giữ thăng bằng, dùng một tay chạm tường và tay còn lại giữ một tạ.'],start:'Hai chân đứng vững, gối không khóa cứng.',effort:'Nhấc hai gót lên có kiểm soát, giữ trên cao khoảng 1 giây.',return:'Hạ gót chậm khoảng 2 giây. Không nảy lên ngay.',check:'Nếu 20–25 lần vẫn rất nhẹ, thử một chân có tay vịn, bỏ tạ trước. Không đứng trên mép bàn chống đẩy.',diagram:'dumbbells',camera:'side',action:'Nhón gót'},
+  dead_bug:{setup:['Nằm ngửa trên thảm, đưa hai tay lên và co hông/gối khoảng góc vuông.','Không dùng tạ hay dây. Giữ lưng dưới ổn định trước khi duỗi chân.'],start:'Tay hướng lên trần, hai gối trên hông; thở đều.',effort:'Duỗi một tay ra sau đầu và chân đối diện ra xa, chỉ tới nơi lưng còn kiểm soát được.',return:'Thu về rồi đổi chéo bên. Mỗi bên một lần; ghi số lần của bên ít hơn.',check:'Nếu lưng bắt đầu võng, rút ngắn tầm duỗi hoặc chỉ chạm gót xuống thảm.',diagram:'floor',camera:'side',action:'Duỗi chéo tay chân'},
+  side_plank:{setup:['Nằm nghiêng, khuỷu ngay dưới vai, hai gối co; chống cẳng tay và gối dưới.','Không đặt tạ trên hông. Xong một bên đổi sang bên kia.'],start:'Nâng hông khỏi thảm, giữ vai–hông–gối gần một đường.',effort:'Giữ tư thế, thở đều; không nín thở hoặc thả hông xoay xuống.',return:'Hạ hông có kiểm soát rồi đổi bên; ghi thời gian của bên ngắn hơn.',check:'Đây là plank nghiêng chống gối. Chỉ duỗi chân khi giữ được tư thế không đau vai/lưng.',diagram:'floor',camera:'side',action:'Giữ hông nâng'}
+});
+const kitPreviousPlan=applyTrainingPlan;
+applyTrainingPlan=function(){
+  kitPreviousPlan();
+  if(personal.profile==='basic')return;
+  const source=MORNING_DAYS.flatMap(d=>d.exercises),find=type=>source.find(e=>e.animType===type);
+  const make=(day,type,sets,reps,extra={})=>({...(find(type)||{}),id:`kit9_${day}_${type}_${extra.boardColor||'none'}`,name:type,animType:type,boardColor:'none',equip:'Tay không • Thảm',muscle:'',sets,reps,durationSec:45,restSec:75,...extra});
+  const board=(i,color,sets)=>make(i,'pushup',sets,'6–12 lần',{boardColor:color,name:color==='blue'?'Chống đẩy ngực trên bàn':'Chống đẩy thiên tay sau',equip:'Bàn E-KING • Theo sơ đồ tay cầm',muscle:'Ngực • Tay sau',restSec:90});
+  const band=(i,type,sets,reps,name,muscle)=>make(i,type,sets,reps,{name,equip:'Dây vòng đỏ dài • Mỗi tay 1 nhánh',muscle,restSec:['rdl','squat','bent_row','seated_row'].includes(type)?90:75});
+  const db=(i,type,sets,reps,name,muscle)=>make(i,type,sets,reps,{name,equip:'2 tạ tay × 2 kg • Mỗi tay 1 tạ',muscle,restSec:type==='db_split_squat'?90:60});
+  MORNING_DAYS.forEach((d,i)=>{
+    if(i===6)return;
+    if(i%3===0){
+      const press=band(i,'overhead_press',2,'8–15 lần','Đẩy vai với vòng dây','Vai trước • Tay sau');
+      d.exercises=[board(i,'blue',3),press,db(i,'db_lateral',2,'12–20 lần','Nâng tạ sang ngang','Vai giữa'),board(i,'green',2)];
+      if(i===3)d.exercises=[press,d.exercises[0],d.exercises[2],d.exercises[3]];
+    }else if(i%3===1){
+      const row=band(i,'seated_row',3,'10–20 lần','Ngồi kéo vòng dây','Lưng xô • Lưng giữa');
+      const bent=band(i,'bent_row',2,'10–20 lần','Gập hông kéo vòng dây','Lưng • Bả vai');
+      d.exercises=[row,bent,db(i,'db_reverse_fly',2,'12–20 lần','Mở vai sau với tạ','Vai sau'),band(i,'bicep_curl',2,'10–20 lần','Cuốn tay trước với vòng dây','Tay trước'),{...GRIPPER_5_EXERCISES[0],id:`kit9_${i}_grip`,name:'Bóp kìm • Lần lượt hai tay',sets:2,reps:'10–15 lần / mỗi tay',restSec:60}];
+      if(i===4){d.exercises[0].sets=2;d.exercises[1].sets=3;[d.exercises[0],d.exercises[1]]=[d.exercises[1],d.exercises[0]];}
+    }else{
+      const squat=band(i,'squat',3,'10–20 lần','Squat với vòng dây','Đùi trước • Mông');
+      const hinge=band(i,'rdl',3,'10–20 lần','Gập hông với vòng dây','Đùi sau • Mông');
+      const split=db(i,'db_split_squat',2,'8–15 lần / mỗi chân','Split squat với hai tạ','Đùi trước • Mông');
+      d.exercises=[squat,hinge,split,db(i,'db_calf',2,'15–25 lần','Nhón gót với hai tạ','Bắp chân')];
+      if(i===5){split.sets=3;d.exercises=[split,hinge,{...find('glute_bridge'),id:`kit9_${i}_bridge`,name:'Nâng hông trên thảm',sets:2,reps:'12–20 lần',equip:'Tay không • Thảm',restSec:60},d.exercises[3]];}
+    }
+    d.focus='Khởi động 5 phút • Buổi chính khoảng 30–40 phút. Giữ lại khoảng 2 lần còn làm được với form ổn định.';
+  });
+  EVENING_DAYS.forEach((d,i)=>{
+    if(![0,2,4].includes(i)){d.tag='Nghỉ tối';d.focus='Có thể đi bộ hoặc vận động nhẹ; không cần tập bù bụng.';d.exercises=[restExercise(`kit9_pm_rest_${i}`)];return;}
+    const types=i===0?['dead_bug','crunch']:i===2?['side_plank','dead_bug']:['leg_raise','plank'];
+    const names={dead_bug:'Dead bug • Duỗi chéo tay chân',side_plank:'Plank nghiêng chống gối',crunch:'Cuộn vai gập bụng',leg_raise:'Nâng chân • Co gối nếu cần',plank:'Plank cẳng tay'};
+    d.tag='Bụng • 10–15 phút';d.focus='Hai bài, mỗi bài 2 hiệp. Có thể bắt đầu 1 hiệp/bài; không cần tập bụng nặng mỗi tối.';
+    d.exercises=types.map(type=>make(`pm${i}`,type,2,type==='side_plank'?'15–25 giây / mỗi bên':type==='plank'?'20–40 giây':type==='dead_bug'?'6–10 lần / mỗi bên':'8–15 lần',{name:names[type],muscle:type==='side_plank'?'Bụng bên • Chống nghiêng':type==='crunch'?'Bụng • Gập thân có kiểm soát':'Bụng • Kiểm soát thân',restSec:45,durationSec:40}));
+  });
+  for(const d of [...MORNING_DAYS,...EVENING_DAYS])d.exercises.forEach((e,n)=>{const g=COACH_GUIDES[e.animType];if(g){e.formTip=[...g.setup,g.start,g.effort,g.return].join(' ');e.mistakeTip=g.check;}e.name=`${n+1}. ${e.name.replace(/^\d+\.\s*/,'')}`;});
+};

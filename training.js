@@ -1,9 +1,9 @@
 /* Daily training state, recoverable timers and personal settings. No account required. */
 // Generic editable examples, not the owner's measurements. Saved profiles override these.
-const PERSONAL_DEFAULTS = { startWeight:60, targetWeight:65, calories:2200, protein:100, waterMl:2200, profile:'ppl6', planRevision:8 };
+const PERSONAL_DEFAULTS = { startWeight:60, targetWeight:65, calories:2200, protein:100, waterMl:2200, profile:'ppl6', planRevision:9 };
 let personal = {...PERSONAL_DEFAULTS};
 let trainingReady = false, recoveredSession = null, timerDeadline = null, lastUndo = null, heldScreen = null;
-let setHistory = {}, actualHistory = {}, effortHistory = {};
+let setHistory = {}, actualHistory = {}, effortHistory = {}, variantHistory = {};
 const baseMorning = JSON.parse(JSON.stringify(MORNING_DAYS));
 const baseEvening = JSON.parse(JSON.stringify(EVENING_DAYS));
 const baseScheduleGetter=getActiveScheduleDays;
@@ -30,7 +30,7 @@ saveState = function() {
     appState.mealsByDate[appState.todayKey]=MEAL_ITEMS.map(m=>({id:m.id,checked:m.checked}));
     appState.gripperLogByDate[appState.todayKey]={right:appState.gripperTodayRightReps,left:appState.gripperTodayLeftReps,res:appState.gripperResistance};
     const data={ schema:6, difficulty:appState.difficulty,soundEnabled:appState.soundEnabled,gripperResistance:appState.gripperResistance,
-      completedByDate:appState.completedByDate,completedSetsByDate:setHistory,actualHistory,effortHistory,
+      completedByDate:appState.completedByDate,completedSetsByDate:setHistory,actualHistory,effortHistory,variantHistory,
       waterByDate:appState.waterByDate,mealsByDate:appState.mealsByDate,gripperLogByDate:appState.gripperLogByDate,
       weightLogs:appState.weightLogs,personal,session:trainingReady?sessionSnapshot():recoveredSession };
     localStorage.setItem(STORAGE_KEY,JSON.stringify(data)); updateHeaderStats();
@@ -44,10 +44,10 @@ loadState = function() {
     const raw=localStorage.getItem(STORAGE_KEY)||localStorage.getItem('fit_sim_clean_v3');
     const saved=raw?JSON.parse(raw):{};
     personal={...PERSONAL_DEFAULTS,...saved.personal};
-    const planChanged=saved.personal?.planRevision!==8;
-    if(planChanged){personal.profile='ppl6';personal.planRevision=8;}
+    const planChanged=saved.personal?.planRevision!==9;
+    if(planChanged){personal.profile=saved.personal?.profile==='basic'?'basic':'ppl6';personal.planRevision=9;}
     if(Array.isArray(saved.weightLogs))appState.weightLogs=saved.weightLogs;
-    setHistory=saved.completedSetsByDate||{};actualHistory=saved.actualHistory||{};effortHistory=saved.effortHistory||{};
+    setHistory=saved.completedSetsByDate||{};actualHistory=saved.actualHistory||{};effortHistory=saved.effortHistory||{};variantHistory=saved.variantHistory||{};
     appState.completedSetsMap={...(setHistory[appState.todayKey]||{})};
     recoveredSession=!planChanged&&saved.session?.date===appState.todayKey?saved.session:null;
   } catch(error) { announce('Dữ liệu lưu chưa đọc được. Bạn có thể khôi phục từ bản sao lưu.'); }
@@ -113,7 +113,7 @@ function applyTrainingPlan() {
   MORNING_DAYS.splice(0,7,...mornings);EVENING_DAYS.splice(0,7,...evenings);
 }
 function changeTrainingProfile(value) {
-  stopTimerInterval();personal.profile=value==='basic'?'basic':'ppl6';personal.planRevision=8;applyTrainingPlan();appState.selectedExerciseIndex=0;
+  stopTimerInterval();personal.profile=value==='basic'?'basic':'ppl6';personal.planRevision=9;applyTrainingPlan();appState.selectedExerciseIndex=0;
   renderDaySelector();renderExercisePlaylist();loadCurrentExerciseIntoSimulator();saveState();
   announce('Đã đổi lịch. Nhật ký cũ vẫn được giữ trong bản sao lưu.');
 }
@@ -286,7 +286,7 @@ function validateBackup(data){
   if(!data||typeof data!=='object'||![6,undefined].includes(data.schema))throw Error('Phiên bản file chưa được hỗ trợ.');
   if(!Array.isArray(data.weightLogs)||!data.completedByDate||typeof data.completedByDate!=='object')throw Error('File không đúng cấu trúc sao lưu FIT STUDIO.');
   if(data.weightLogs.some(w=>!/^\d{4}-\d{2}-\d{2}$/.test(w.date)||!Number.isFinite(w.weight)||w.weight<40||w.weight>120||typeof w.note!=='string'))throw Error('Bản ghi cân nặng không hợp lệ.');
-  for(const name of ['completedByDate','completedSetsByDate','actualHistory','effortHistory','waterByDate','mealsByDate','gripperLogByDate']){
+  for(const name of ['completedByDate','completedSetsByDate','actualHistory','effortHistory','variantHistory','waterByDate','mealsByDate','gripperLogByDate']){
     const obj=data[name];if(obj!==undefined&&(!obj||typeof obj!=='object'||Array.isArray(obj)))throw Error('Mục dữ liệu không hợp lệ: '+name);
     if(obj)for(const [date,value]of Object.entries(obj)){
       if(!/^\d{4}-\d{2}-\d{2}$/.test(date))throw Error('Ngày trong nhật ký không hợp lệ.');
@@ -296,6 +296,7 @@ function validateBackup(data){
       if(name==='completedByDate'||name==='completedSetsByDate'){if(Object.values(value).some(v=>typeof v!=='boolean'))throw Error('Trạng thái hiệp không hợp lệ.');}
       if(name==='actualHistory'){if(Object.values(value).some(v=>!Number.isFinite(v)||v<0||v>999))throw Error('Số lần tập không hợp lệ.');}
       if(name==='effortHistory'){if(Object.values(value).some(v=>!['','easy','moderate','hard'].includes(v)))throw Error('Cảm nhận bài tập không hợp lệ.');}
+      if(name==='variantHistory'){if(Object.values(value).some(v=>!['','standard','knee','mixed'].includes(v)))throw Error('Biến thể chống đẩy không hợp lệ.');}
       if(name==='gripperLogByDate'){if(['right','left','res'].some(k=>!Number.isFinite(value[k])||value[k]<0))throw Error('Nhật ký kìm không hợp lệ.');}
     }
   }
