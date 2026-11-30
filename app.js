@@ -1089,15 +1089,16 @@ function startBiomechLoop() {
 
     const ex = getCurrentExercise();
     if (ex) {
-      const cycle = (clock % 2800) / 2800;
-      const t = 0.5 - 0.5 * Math.cos(cycle * Math.PI * 2);
+      const period = typeof getMotionPeriod==='function'?getMotionPeriod(ex):2800;
+      const cycle = (clock % period) / period;
+      const t = typeof getMotionAmount==='function'?getMotionAmount(ex,cycle):0.5-0.5*Math.cos(cycle*Math.PI*2);
 
-      if (Math.floor(clock / 2800) > appState.lastRepPhase) {
+      if (Math.floor(clock / period) > appState.lastRepPhase) {
         appState.liveRepCount += 1;
         const repEl = document.getElementById('simLiveRepCount');
         if (repEl) repEl.textContent = appState.liveRepCount;
       }
-      appState.lastRepPhase = Math.floor(clock / 2800);
+      appState.lastRepPhase = Math.floor(clock / period);
 
       updateBreathUI(ex.animType, t, cycle);
       if (appState.activeTab === 'simulator' && document.visibilityState !== 'hidden') renderExerciseViewport(ctx, w, h, ex, t, clock);

@@ -23,8 +23,8 @@ function kitSessionRefresh(){
   $('kitSideNote').hidden=!/mỗi|hai tay/i.test(ex.reps);
   $('kitSideNote').textContent='Một hiệp gồm đủ hai bên. Ghi số lần/giây của bên ít hơn; không cộng hai bên.';
   const equipment=[...new Set(list.map(e=>kitEquipment(e)))];$('studioEquipment').textContent=equipment.join(' · ');
-  $('kitTime').textContent=appState.timeSlot==='evening'?'BỤNG / 10–15 PHÚT':'BUỔI CHÍNH / 30–40 PHÚT';
-  if(appState.timeSlot==='evening')$('studioPlanNote').textContent='Bụng · Tối thứ 2, 4, 6 · Các tối khác nghỉ';
+  $('kitTime').textContent=appState.timeSlot==='evening'?(ex.optional?'BỤNG NHẸ / TÙY CHỌN':'BỤNG CHÍNH / 4 BÀI'):'BUỔI CHÍNH / 30–40 PHÚT';
+  if(appState.timeSlot==='evening')$('studioPlanNote').textContent='4 bài · T2–4–6 chính · T3–5–7 nhẹ tùy chọn · CN nghỉ';
   $('studioStart').setAttribute('onclick','kitContinue()');
 }
 const kitStudioRefresh=studioRefresh;

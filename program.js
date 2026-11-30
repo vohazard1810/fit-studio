@@ -48,11 +48,12 @@ applyTrainingPlan=function(){
     d.focus='Khởi động 5 phút • Buổi chính khoảng 30–40 phút. Giữ lại khoảng 2 lần còn làm được với form ổn định.';
   });
   EVENING_DAYS.forEach((d,i)=>{
-    if(![0,2,4].includes(i)){d.tag='Nghỉ tối';d.focus='Có thể đi bộ hoặc vận động nhẹ; không cần tập bù bụng.';d.exercises=[restExercise(`kit9_pm_rest_${i}`)];return;}
-    const types=i===0?['dead_bug','crunch']:i===2?['side_plank','dead_bug']:['leg_raise','plank'];
-    const names={dead_bug:'Dead bug • Duỗi chéo tay chân',side_plank:'Plank nghiêng chống gối',crunch:'Cuộn vai gập bụng',leg_raise:'Nâng chân • Co gối nếu cần',plank:'Plank cẳng tay'};
-    d.tag='Bụng • 10–15 phút';d.focus='Hai bài, mỗi bài 2 hiệp. Có thể bắt đầu 1 hiệp/bài; không cần tập bụng nặng mỗi tối.';
-    d.exercises=types.map(type=>make(`pm${i}`,type,2,type==='side_plank'?'15–25 giây / mỗi bên':type==='plank'?'20–40 giây':type==='dead_bug'?'6–10 lần / mỗi bên':'8–15 lần',{name:names[type],muscle:type==='side_plank'?'Bụng bên • Chống nghiêng':type==='crunch'?'Bụng • Gập thân có kiểm soát':'Bụng • Kiểm soát thân',restSec:45,durationSec:40}));
+    if(i===6){d.tag='Nghỉ tối';d.focus='Nghỉ phục hồi. Không cần tập bù bụng.';d.exercises=[restExercise('core10_sunday')];return;}
+    const main=[0,2,4].includes(i),types=['crunch','reverse_crunch','heel_touch','plank'];
+    const names={crunch:'Cuộn vai • Nhấn mạnh gập thân',reverse_crunch:'Cuộn hông ngược • Kiểm soát vùng bụng dưới',heel_touch:'Chạm gót luân phiên • Bụng bên',plank:'Plank cẳng tay • Giữ thân ổn định'};
+    d.tag=main?'Bụng chính • 4 bài':'Bụng nhẹ • Tùy chọn';
+    d.focus=main?'Bốn dạng động tác, mỗi bài 2 hiệp. Dừng trước khi mất tư thế. Bụng trên/dưới là vùng nhấn mạnh, không phải hai cơ tách biệt.':'Có thể bỏ qua. Nếu muốn giữ thói quen: mỗi bài 1 hiệp nhẹ, dừng xa mức hết sức. Còn mỏi hoặc ảnh hưởng buổi chính thì nghỉ.';
+    d.exercises=types.map(type=>make(`pm${i}`,type,main?2:1,type==='plank'?(main?'20–30 giây':'10–15 giây'):type==='heel_touch'?(main?'10–15 lần / mỗi bên':'6–8 lần / mỗi bên'):type==='reverse_crunch'?(main?'8–12 lần':'6–8 lần'):(main?'10–15 lần':'6–8 lần'),{id:`core10_pm${i}_${type}`,name:names[type],muscle:type==='heel_touch'?'Cơ chéo bụng • Nghiêng thân':type==='plank'?'Cơ bụng phối hợp • Chống võng lưng':'Cơ thẳng bụng • Gập thân / cuộn chậu',equip:'Tay không • Thảm',restSec:main?45:30,durationSec:main?40:25,optional:!main}));
   });
   for(const d of [...MORNING_DAYS,...EVENING_DAYS])d.exercises.forEach((e,n)=>{const g=COACH_GUIDES[e.animType];if(g){e.formTip=[...g.setup,g.start,g.effort,g.return].join(' ');e.mistakeTip=g.check;}e.name=`${n+1}. ${e.name.replace(/^\d+\.\s*/,'')}`;});
 };

@@ -84,11 +84,12 @@ const coachedBandTypes=['overhead_press','bent_row','seated_row','bicep_curl','r
 function renderCoachedBand(ctx,ox,vw,vh,ex,t,front){
   athleteStage(ctx,ox,vw,vh,ex,front?'Chính diện • Vị trí hai tay':'Góc ngang • Biên độ chuyển động',()=>{
     const type=ex.animType,press=type==='overhead_press';
-    let hip=pt(166,139),shoulder=pt(168,80),feet=[pt(153,210),pt(183,210)],knees,shoulders,hands,elbows;
+    let hip=pt(166,120),shoulder=pt(168,70),feet=[pt(153,210),pt(183,210)],knees,shoulders,hands,elbows;
     if(type==='seated_row'){
-      hip=pt(114,204);shoulder=pt(114,141);feet=[pt(248,206),pt(254,202)];knees=[pt(181,190),pt(187,186)];
-      shoulders=[pt(shoulder.x-2,shoulder.y-2),shoulder];hands=[pt(177-55*t,165),pt(182-55*t,170)];
-      elbows=hands.map((h,i)=>athleteBend(shoulders[i],h,34,34,1));
+      hip=pt(114,204);shoulder=pt(114,146);feet=[pt(201,208),pt(207,204)];
+      knees=feet.map((f,i)=>athleteBend(pt(hip.x+(i?3:-3),hip.y),f,47,47,-1));
+      shoulders=[pt(shoulder.x-2,shoulder.y-2),shoulder];hands=[pt(165-36*t,163),pt(169-36*t,168)];
+      elbows=hands.map((h,i)=>athleteBend(shoulders[i],h,31,31,1));
     }else{
       if(type==='squat'){hip=pt(166-25*t,139+29*t);shoulder=pt(hip.x+6+15*t,hip.y-59);}
       if(type==='bent_row'){hip=pt(149,139);shoulder=pt(211,110);}
@@ -108,6 +109,7 @@ function renderCoachedBand(ctx,ox,vw,vh,ex,t,front){
       }else if(type==='squat'){
         hands=shoulders.map(s=>pt(s.x+12,s.y+4));elbows=shoulders.map(s=>pt(s.x+14,s.y+27));
       }else {elbows=shoulders.map(s=>pt(s.x+5,s.y+29));hands=shoulders.map(s=>pt(s.x+8,s.y+57));}
+      elbows=hands.map((h,i)=>athleteBend(shoulders[i],h,31,31,1));
     }
     const anchors=type==='lunge'?[feet[1],feet[1]]:feet;
     // A closed loop: two visible strands, a lower anchored section and an upper bight.

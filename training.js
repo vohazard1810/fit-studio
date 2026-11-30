@@ -1,6 +1,6 @@
 /* Daily training state, recoverable timers and personal settings. No account required. */
 // Generic editable examples, not the owner's measurements. Saved profiles override these.
-const PERSONAL_DEFAULTS = { startWeight:60, targetWeight:65, calories:2200, protein:100, waterMl:2200, profile:'ppl6', planRevision:9 };
+const PERSONAL_DEFAULTS = { startWeight:60, targetWeight:65, calories:2200, protein:100, waterMl:2200, profile:'ppl6', planRevision:10 };
 let personal = {...PERSONAL_DEFAULTS};
 let trainingReady = false, recoveredSession = null, timerDeadline = null, lastUndo = null, heldScreen = null;
 let setHistory = {}, actualHistory = {}, effortHistory = {}, variantHistory = {};
@@ -44,8 +44,8 @@ loadState = function() {
     const raw=localStorage.getItem(STORAGE_KEY)||localStorage.getItem('fit_sim_clean_v3');
     const saved=raw?JSON.parse(raw):{};
     personal={...PERSONAL_DEFAULTS,...saved.personal};
-    const planChanged=saved.personal?.planRevision!==9;
-    if(planChanged){personal.profile=saved.personal?.profile==='basic'?'basic':'ppl6';personal.planRevision=9;}
+    const planChanged=saved.personal?.planRevision!==10;
+    if(planChanged){personal.profile=saved.personal?.profile==='basic'?'basic':'ppl6';personal.planRevision=10;}
     if(Array.isArray(saved.weightLogs))appState.weightLogs=saved.weightLogs;
     setHistory=saved.completedSetsByDate||{};actualHistory=saved.actualHistory||{};effortHistory=saved.effortHistory||{};variantHistory=saved.variantHistory||{};
     appState.completedSetsMap={...(setHistory[appState.todayKey]||{})};
@@ -113,7 +113,7 @@ function applyTrainingPlan() {
   MORNING_DAYS.splice(0,7,...mornings);EVENING_DAYS.splice(0,7,...evenings);
 }
 function changeTrainingProfile(value) {
-  stopTimerInterval();personal.profile=value==='basic'?'basic':'ppl6';personal.planRevision=9;applyTrainingPlan();appState.selectedExerciseIndex=0;
+  stopTimerInterval();personal.profile=value==='basic'?'basic':'ppl6';personal.planRevision=10;applyTrainingPlan();appState.selectedExerciseIndex=0;
   renderDaySelector();renderExercisePlaylist();loadCurrentExerciseIntoSimulator();saveState();
   announce('Đã đổi lịch. Nhật ký cũ vẫn được giữ trong bản sao lưu.');
 }
