@@ -27,9 +27,9 @@ function corePose(type,t){
       const dx=target.x-s.x,dy=target.y-s.y,scale=Math.min(1,66/Math.hypot(dx,dy));hands.push(pt(s.x+dx*scale,s.y+dy*scale));elbows.push(athleteBend(s,hands[i],34,33,i?-1:1));
     }
   }else if(type==='plank'){
-    const toe=pt(64,214);shoulder=pt(245,152);hip=mixPt(toe,shoulder,.54);rib=mixPt(hip,shoulder,.5);
+    const toe=pt(64,214);shoulder=pt(245,176);hip=mixPt(toe,shoulder,.54);rib=mixPt(hip,shoulder,.5);
     feet=[toe,pt(69,211)];knees=[mixPt(hip,toe,.5),mixPt(hip,feet[1],.5)];
-    shoulders=[pt(241,150),shoulder];elbows=[pt(244,209),pt(248,212)];hands=[pt(278,209),pt(282,212)];
+    shoulders=[pt(241,174),shoulder];elbows=[pt(244,209),pt(248,212)];hands=[pt(278,209),pt(282,212)];
   }else{
     if(type==='reverse_crunch'){shoulder=pt(107,202);rib=pt(139,202);hip=corePolar(rib,34,-.48*t);}
     else{rib=corePolar(hip,34,Math.PI+.08+.2*t);shoulder=corePolar(rib,32,Math.PI+.06+.5*t);}
