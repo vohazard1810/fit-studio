@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#ffffff" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="E-KING FIT" />
+  <link rel="manifest" href="manifest.json" />
+  <title>FIT STUDIO — Nhật ký tập cá nhân</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --target-size: 24px;
+    }
+    @media (pointer: coarse) {
+      :root {
+        --target-size: 44px;
+      }
+    }
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+    html {
+      scroll-padding-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));
+    }
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      line-height: 1.5;
+      overflow-wrap: break-word;
+      padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px));
+    }
+    @media (min-width: 1024px) {
+      body {
+        padding-bottom: 32px;
+      }
+    }
+    h1, h2, h3 {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      text-wrap: balance;
+    }
+    p, li {
+      text-wrap: pretty;
+    }
+    .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    .clean-card {
+      background-color: #ffffff;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.04);
+    }
+    .hole-pulse {
+      animation: pulseHole 1.4s infinite ease-in-out;
+      transform-origin: center;
+      transform-box: fill-box;
+    }
+    @keyframes pulseHole {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.18); opacity: 0.92; }
+    }
+    input[type="range"] {
+      accent-color: #2563eb;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+  <link rel="stylesheet" href="training.css?v=core10">
+<link rel="stylesheet" href="studio.css?v=core10">
+<link rel="stylesheet" href="coach.css?v=core10">
+<link rel="stylesheet" href="session.css?v=core10">
+<link rel="stylesheet" href="lesson-player.css?v=lesson1"></head>
+<body class="min-h-screen flex flex-col selection:bg-blue-600 selection:text-white">
+
+  <!-- ==================== CLEAN NATIVE TOP BAR (HEVY / APPLE FITNESS STYLE) ==================== -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 px-3.5 py-2.5">
+    <div class="max-w-6xl mx-auto flex items-center justify-between gap-3">
+      <!-- Brand Logo & Profile -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 shrink-0 rounded-lg bg-slate-900 text-white flex items-center justify-center font-black text-xs tracking-tighter">
+          EK
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm font-extrabold text-slate-900 tracking-tight whitespace-nowrap">
+              E-KING FIT
+            </h1>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 whitespace-nowrap">
+              Nhật ký cá nhân
+            </span>
+          </div>
+          <div class="flex items-center gap-1.5 text-[11px] text-slate-500 leading-tight">
+            <span id="liveDateBadge" class="font-medium">Hôm nay</span>
+            <span>•</span>
+            <span>Chuỗi tập: <strong id="headerStreakCount" class="text-blue-600 font-bold">0 ngày</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Desktop Tabs -->
+      <div class="hidden lg:flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200">
+        <button id="tabBtn_simulator" onclick="switchMainTab('simulator')"
+          class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white shadow-sm transition">
+          Buổi Tập Hôm Nay
+        </button>
+        <button id="tabBtn_gripper" onclick="switchMainTab('gripper')"
+          class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
+          05 Bài Kìm Bóp Tay
+        </button>
+        <button id="tabBtn_nutrition" onclick="switchMainTab('nutrition')"
+          class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
+          Dinh dưỡng
+        </button>
+        <button id="tabBtn_progress" onclick="switchMainTab('progress')"
+          class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
+          Tiến Độ Cân Nặng
+        </button>
+      </div>
+
+      <!-- Actions -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button onclick="document.getElementById('productComboModal').classList.remove('hidden')"
+          class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 active:scale-95 transition">
+          Bộ Dụng Cụ
+        </button>
+        <button id="soundToggleBtn" onclick="toggleSound()"
+          aria-label="Bật hoặc tắt âm báo"
+          class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center active:scale-95 transition">
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MODAL BỘ DỤNG CỤ THỰC TẾ CỦA BẠN ==================== -->
+  <div id="productComboModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="clean-card rounded-2xl max-w-lg w-full p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-slate-900">Bộ Dụng Cụ Thực Tế Đang Đồng Bộ</h3>
+        <button onclick="document.getElementById('productComboModal').classList.add('hidden')"
+          class="w-8 h-8 rounded-lg bg-slate-100 text-slate-600 hover:text-slate-900 flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="rounded-xl border border-slate-200 overflow-hidden bg-slate-50">
+          <img src="eking-combo.jpg" alt="Combo Bàn chống đẩy E-KING SPORT & Dây kháng lực đỏ" class="w-full h-40 object-cover" />
+          <div class="p-2.5 text-xs font-bold text-slate-800">1. Bàn Chống Đẩy E-KING SPORT &amp; Dây Đỏ (7–16kg)</div>
+        </div>
+        <div class="rounded-xl border border-slate-200 overflow-hidden bg-slate-50">
+          <img src="gripper-5poses.jpg" alt="05 Bài tập với Kìm bóp tay đỏ-đen" class="w-full h-40 object-cover" />
+          <div class="p-2.5 text-xs font-bold text-slate-800">2. Kìm Bóp Tay Đỏ-Đen (05 Thế Cầm Tham Khảo)</div>
+        </div>
+      </div>
+
+      <button onclick="document.getElementById('productComboModal').classList.add('hidden')"
+        class="w-full py-3 rounded-xl bg-slate-900 text-white font-bold text-xs">
+        Đóng
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="max-w-6xl w-full mx-auto px-3.5 sm:px-4 py-4 flex-1 space-y-4">
+
+    <!-- =====================================================================
+         TAB 1: BUỔI TẬP HÔM NAY (HEVY & NIKE TRAINING CLUB CLEAN WORKOUT PLAYER)
+         ===================================================================== -->
+    <section id="view_simulator" class="space-y-4">
+
+      <!-- Top Segmented Switcher & 7-Day Strip -->
+      <div class="space-y-2.5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <!-- Ca Sáng / Ca Tối (iOS Segmented Control) -->
+          <div class="flex rounded-xl bg-slate-200/80 p-1 gap-1">
+            <button id="slotMorningBtn" onclick="setTimeSlot('morning')"
+              class="flex-1 sm:flex-initial py-2 px-3.5 rounded-lg font-bold text-xs bg-white text-slate-900 shadow-sm border border-slate-200/80 transition">
+              Buổi chính • Bàn &amp; Dây
+            </button>
+            <button id="slotEveningBtn" onclick="setTimeSlot('evening')"
+              class="flex-1 sm:flex-initial py-2 px-3.5 rounded-lg font-semibold text-xs text-slate-600 hover:text-slate-900 transition">
+              Buổi tối • Bổ trợ tùy chọn
+            </button>
+          </div>
+
+          <!-- Chọn Tư thế chống đẩy -->
+          <div class="flex items-center justify-between sm:justify-end gap-2">
+            <span class="text-xs font-semibold text-slate-500">Tư thế chống đẩy:</span>
+            <div class="inline-flex rounded-lg bg-slate-200/80 p-0.5">
+              <button id="diffKneeBtn" onclick="setDifficulty('knee')"
+                class="px-3 py-1.5 rounded-md font-bold text-xs bg-white text-slate-900 shadow-sm border border-slate-200 transition">
+                Chống gối
+              </button>
+              <button id="diffStandardBtn" onclick="setDifficulty('standard')"
+                class="px-3 py-1.5 rounded-md font-semibold text-xs text-slate-500 hover:text-slate-800 transition">
+                Thẳng người
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 7-Day Strip -->
+        <div id="daySelectorGrid" role="region" aria-label="Lịch tập 7 ngày" tabindex="0"
+          class="flex sm:grid sm:grid-cols-4 lg:grid-cols-7 gap-2 overflow-x-auto no-scrollbar snap-x snap-mandatory"></div>
+      </div>
+
+      <!-- Main 2-Column Workspace -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+        <!-- CỘT TRÁI (7 CỘT): MÔ PHỎNG 1 GÓC NHÌN RÕ NÉT + ĐỒNG HỒ + BẢNG TICK TỪNG HIỆP (HEVY STYLE) -->
+        <div class="lg:col-span-7 clean-card rounded-2xl overflow-hidden">
+
+          <!-- Header Bài Tập + Bộ Chọn Góc Nhìn Thông Minh -->
+          <div class="px-4 pt-4 pb-3 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div class="min-w-0">
+              <div id="simMetaLine" class="text-[11px] font-bold uppercase tracking-wider text-blue-600">
+                Cơ ngực lớn (Chest) • Bàn E-KING • Lỗ T3–T8 &amp; P3–P8
+              </div>
+              <h2 id="simExerciseTitle" class="text-base sm:text-lg font-extrabold text-slate-900 mt-0.5 leading-snug">
+                1. Chống đẩy Ngực chuẩn E-KING (Vạch Xanh Dương)
+              </h2>
+            </div>
+
+            <div class="inline-flex rounded-lg bg-slate-100 p-1 border border-slate-200 self-start sm:self-auto shrink-0">
+              <button id="camBtn_auto" onclick="setCameraView('auto')" class="px-2.5 py-1 rounded-md font-bold text-[11px] bg-slate-900 text-white shadow-sm transition">Tự động</button>
+              <button id="camBtn_side" onclick="setCameraView('side')" class="px-2.5 py-1 rounded-md font-semibold text-[11px] text-slate-600 hover:text-slate-900 transition">Góc Ngang</button>
+              <button id="camBtn_front" onclick="setCameraView('front')" class="px-2.5 py-1 rounded-md font-semibold text-[11px] text-slate-600 hover:text-slate-900 transition">Chính Diện/Trên</button>
+              <button id="camBtn_split" onclick="setCameraView('split')" class="px-2.5 py-1 rounded-md font-semibold text-[11px] text-slate-600 hover:text-slate-900 transition">2 Góc</button>
+            </div>
+          </div>
+
+          <!-- Thanh chỉnh nhanh mức lực Kìm (Chỉ hiện khi đang tập 05 Bài Kìm Bóp Tay) -->
+          <div id="gripperQuickAdjustBar" class="hidden px-4 py-2.5 bg-red-50/70 border-b border-red-100 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-xs">
+              <span class="text-slate-700 font-semibold">Kháng lực Kìm:</span>
+              <strong id="quickGripperResLabel" class="font-mono font-extrabold text-red-600">45 / 200</strong>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="setGripperResistance(25)" class="px-2.5 py-1 rounded-md text-[11px] font-mono font-bold bg-white text-slate-700 border border-slate-200">25kg</button>
+              <button onclick="setGripperResistance(45)" class="px-2.5 py-1 rounded-md text-[11px] font-mono font-bold bg-red-600 text-white">45kg</button>
+              <button onclick="setGripperResistance(80)" class="px-2.5 py-1 rounded-md text-[11px] font-mono font-bold bg-white text-slate-700 border border-slate-200">80kg</button>
+              <button onclick="switchMainTab('gripper')" class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-slate-900 text-white">Xem 5 Thế Cầm</button>
+            </div>
+          </div>
+
+          <!-- Thanh trạng thái Nhịp Hít-Thở & Tốc độ -->
+          <div class="px-4 py-2 bg-slate-50 border-b border-slate-200/80 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <div id="breathIndicator" class="flex items-center gap-1.5">
+                <span id="breathDot" class="w-2 h-2 rounded-full bg-blue-600"></span>
+                <span id="breathText" class="text-blue-700 font-bold text-xs">HÍT VÀO (HẠ NGƯỜI)</span>
+              </div>
+              <span class="text-slate-300">|</span>
+              <div class="text-xs font-mono text-slate-600">
+                Nhịp mẫu: <strong id="simLiveRepCount" class="text-slate-900 font-bold">0</strong>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              <button id="pauseAnimBtn" onclick="toggleAnimationPause()"
+                class="px-2.5 py-1 rounded-md bg-white hover:bg-slate-100 border border-slate-200 text-[11px] font-semibold text-slate-700 transition">
+                Tạm dừng
+              </button>
+              <button id="tempoToggleBtn" onclick="setTempo(appState.tempoMultiplier === 1.0 ? 0.65 : 1.0)"
+                class="px-2.5 py-1 rounded-md bg-white hover:bg-slate-100 border border-slate-200 text-[11px] font-semibold text-slate-700 transition">
+                Tốc độ: 1.0x
+              </button>
+            </div>
+          </div>
+
+          <!-- KHUNG MÔ PHỎNG 1 GÓC NHÌN GIẢI PHẪU DUY NHẤT RÕ NÉT -->
+          <div class="relative bg-white h-[310px] sm:h-[340px]">
+            <canvas id="biomechCanvas" class="w-full h-full block"></canvas>
+          </div>
+
+          <!-- ĐỒNG HỒ DẪN TẬP & NGHỈ GIỮA HIỆP (CÓ NÚT -15s / +15s CHUẨN HEVY) -->
+          <div class="p-4 bg-slate-50 border-t border-slate-200 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span id="setTrackerBadge" class="px-2.5 py-0.5 rounded-md text-[11px] font-mono font-extrabold bg-blue-600 text-white">
+                  HIỆP 1/3
+                </span>
+                <span id="timerPhaseTitle" class="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  SẴN SÀNG VÀO HIỆP
+                </span>
+              </div>
+              <div class="text-xs text-slate-600">
+                Mục tiêu: <strong id="targetRepsDisplay" class="font-bold text-slate-900">10–12 lần</strong>
+              </div>
+            </div>
+
+            <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+              <div id="timerProgressBar" class="h-full bg-blue-600 transition-all duration-300" style="width: 100%;"></div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+              <div class="flex items-center gap-2">
+                <div id="timerDisplay" class="text-3xl sm:text-4xl font-extrabold font-mono text-slate-900 tracking-tight">
+                  00:45
+                </div>
+                <div class="flex items-center gap-1">
+                  <button onclick="adjustTimerSeconds(-15)" class="px-2 py-1 rounded-md bg-white border border-slate-200 text-[11px] font-mono font-bold text-slate-600 hover:bg-slate-100">-15s</button>
+                  <button onclick="adjustTimerSeconds(15)" class="px-2 py-1 rounded-md bg-white border border-slate-200 text-[11px] font-mono font-bold text-slate-600 hover:bg-slate-100">+15s</button>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <button id="startSetBtn" onclick="startOrPauseTimer()"
+                  class="py-2.5 px-4 rounded-xl font-bold text-xs bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition flex items-center justify-center gap-1.5 active:scale-95">
+                  <span>Bắt đầu hiệp</span>
+                </button>
+                <button id="completeSetBtn" onclick="completeCurrentSet()"
+                  class="py-2.5 px-3.5 rounded-xl font-bold text-xs bg-slate-900 hover:bg-slate-800 text-white transition active:scale-95">
+                  Xong hiệp
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- BẢNG CHECKLIST TỪNG HIỆP TẬP (SET LOGGING TABLE CHUẨN APP HEVY) -->
+          <div class="p-4 border-t border-slate-200 space-y-2">
+            <div class="grid grid-cols-12 px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              <div class="col-span-2">HIỆP</div>
+              <div class="col-span-5">DỤNG CỤ</div>
+              <div class="col-span-3">MỤC TIÊU</div>
+              <div class="col-span-2 text-right">XONG</div>
+            </div>
+            <div id="hevySetTableBody" class="space-y-1.5"></div>
+          </div>
+
+          <!-- HƯỚNG DẪN KỸ THUẬT CHI TIẾT -->
+          <div class="p-4 bg-slate-50/70 border-t border-slate-200 text-xs space-y-1.5">
+            <div class="font-bold text-slate-900">Hướng dẫn thực hiện chuẩn form:</div>
+            <p id="simFormTip" class="text-slate-700 leading-relaxed"></p>
+            <p id="simMistakeTip" class="text-red-600 font-semibold leading-relaxed pt-1"></p>
+          </div>
+
+        </div>
+
+        <!-- CỘT PHẢI (5 CỘT): DANH SÁCH BÀI TẬP TRONG NGÀY -->
+        <div class="lg:col-span-5 clean-card rounded-2xl overflow-hidden">
+          <div class="px-4 py-3.5 border-b border-slate-200 flex items-center justify-between gap-2 bg-slate-50/50">
+            <div>
+              <h3 id="dayPlaylistTitle" class="text-sm font-extrabold text-slate-900">Lịch Tập Hôm Nay</h3>
+              <p id="dayPlaylistSub" class="text-[11px] text-slate-500 mt-0.5"></p>
+            </div>
+            <button onclick="resetDayProgress()" class="text-xs font-semibold text-slate-500 hover:text-red-600">
+              Đặt lại
+            </button>
+          </div>
+
+          <div id="exerciseListContainer" class="divide-y divide-slate-100"></div>
+        </div>
+
+      </div>
+
+      <!-- ==================== SƠ ĐỒ BÀN CHỐNG ĐẨY E-KING SPORT TRÊN ẢNH SẢN PHẨM THẬT ==================== -->
+      <div id="boardCardSection" class="clean-card rounded-2xl p-4 sm:p-5 space-y-3.5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded bg-slate-900 text-white text-[10px] font-extrabold">E-KING SPORT</span>
+              <h2 class="text-sm sm:text-base font-extrabold text-slate-900">
+                Vị Trí Lắp Tay Cầm Trên Bàn Chống Đẩy Thực Tế Của Bạn
+              </h2>
+            </div>
+            <p id="holeCoordSummary" class="text-xs text-slate-600 mt-1">
+              Tay Trái cắm lỗ: T3 – T8 • Tay Phải cắm lỗ: P3 – P8
+            </p>
+          </div>
+
+          <div class="grid grid-cols-2 sm:flex items-center gap-1.5">
+            <button onclick="selectBoardColor('blue')" id="boardBtnBlue" class="py-2 px-3 rounded-lg text-xs font-bold bg-slate-900 text-white flex items-center justify-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span><span>Ngực (Xanh)</span>
+            </button>
+            <button onclick="selectBoardColor('red')" id="boardBtnRed" class="py-2 px-3 rounded-lg text-xs font-semibold bg-slate-100 border border-slate-200 text-slate-700 flex items-center justify-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-red-600"></span><span>Vai (Đỏ)</span>
+            </button>
+            <button onclick="selectBoardColor('yellow')" id="boardBtnYellow" class="py-2 px-3 rounded-lg text-xs font-semibold bg-slate-100 border border-slate-200 text-slate-700 flex items-center justify-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span><span>Vàng (biến thể đẩy)</span>
+            </button>
+            <button onclick="selectBoardColor('green')" id="boardBtnGreen" class="py-2 px-3 rounded-lg text-xs font-semibold bg-slate-100 border border-slate-200 text-slate-700 flex items-center justify-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-teal-500"></span><span>Tay sau (Lá)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Chọn kiểu cắm -->
+        <div id="variantButtonsContainer" class="flex flex-wrap items-center gap-1.5"></div>
+
+        <!-- ẢNH THẬT BÀN CHỐNG ĐẨY E-KING SPORT + LỚP PHỦ TAY CẦM SVG TƯƠNG TÁC 1:1 -->
+        <div class="bg-slate-950 rounded-2xl p-2 sm:p-3 border border-slate-300 shadow-inner">
+          <svg id="interactiveBoardSvg" viewBox="0 0 1004 310" class="w-full h-auto select-none block mx-auto rounded-xl overflow-hidden">
+            <defs>
+              <linearGradient id="ekingHandleGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#7dd3fc"/>
+                <stop offset="100%" stop-color="#38bdf8"/>
+              </linearGradient>
+            </defs>
+            <!-- Ảnh chụp mặt trên bàn chống đẩy E-KING SPORT thật của bạn -->
+            <image href="board-topdown.jpg" x="0" y="0" width="1004" height="310" preserveAspectRatio="none" />
+
+            <!-- Lớp đánh dấu 22 lỗ cắm T1..T11 & P1..P11 -->
+            <g id="boardHolesLayer"></g>
+
+            <!-- 2 Tay cầm bọc cao su xanh nhạt của E-KING SPORT lắp vào cặp lỗ đang chọn -->
+            <g id="activeHandleLeft">
+              <line id="handleBarLeft" x1="230" y1="66" x2="136" y2="218" stroke="#0f172a" stroke-width="32" stroke-linecap="round"/>
+              <line id="handleInnerLeft" x1="230" y1="66" x2="136" y2="218" stroke="url(#ekingHandleGrad)" stroke-width="20" stroke-linecap="round"/>
+            </g>
+            <g id="activeHandleRight">
+              <line id="handleBarRight" x1="770" y1="66" x2="866" y2="218" stroke="#0f172a" stroke-width="32" stroke-linecap="round"/>
+              <line id="handleInnerRight" x1="770" y1="66" x2="866" y2="218" stroke="url(#ekingHandleGrad)" stroke-width="20" stroke-linecap="round"/>
+            </g>
+          </svg>
+        </div>
+
+        <p id="boardDetailDesc" class="text-xs text-slate-700 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-200"></p>
+      </div>
+
+    </section>
+
+    <!-- =====================================================================
+         TAB 2: TRẠM 05 BÀI TẬP VỚI KÌM BÓP TAY ĐỎ-ĐEN (CHUẨN THEO HÌNH SẢN PHẨM)
+         ===================================================================== -->
+    <section id="view_gripper" class="hidden space-y-5">
+
+      <!-- Bộ Đếm Lần Bóp & Chỉnh Lực -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-5 lg:order-2 clean-card rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-base font-extrabold text-slate-900">Bộ Đếm Lần Bóp Hôm Nay</h3>
+              <p class="text-xs text-slate-500">Tập đều Tay Phải &amp; Tay Trái</p>
+            </div>
+            <button onclick="resetGripperToday()" class="text-xs font-semibold text-slate-500 hover:text-red-600">
+              Đặt lại
+            </button>
+          </div>
+
+          <div class="flex gap-3">
+            <div id="selectHandRightBtn" onclick="setGripperHand('right')"
+              class="flex-1 p-4 rounded-xl border-2 border-blue-600 bg-blue-50/50 text-center transition cursor-pointer">
+              <div class="text-[11px] font-bold text-blue-700 uppercase">Tay Phải</div>
+              <div id="gripperRightCount" class="text-3xl font-extrabold text-slate-900 font-mono mt-1">0</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">lần bóp</div>
+            </div>
+
+            <div id="selectHandLeftBtn" onclick="setGripperHand('left')"
+              class="flex-1 p-4 rounded-xl border border-slate-200 bg-white text-center opacity-75 hover:opacity-100 transition cursor-pointer">
+              <div class="text-[11px] font-bold text-slate-600 uppercase">Tay Trái</div>
+              <div id="gripperLeftCount" class="text-3xl font-extrabold text-slate-900 font-mono mt-1">0</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">lần bóp</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-4 gap-2">
+            <button onclick="addGripperReps(1)" class="py-3 rounded-xl font-mono font-extrabold text-sm bg-slate-100 hover:bg-slate-200 text-slate-900 active:scale-95 transition">+1</button>
+            <button onclick="addGripperReps(10)" class="py-3 rounded-xl font-mono font-extrabold text-sm bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 active:scale-95 transition">+10</button>
+            <button onclick="addGripperReps(15)" class="py-3 rounded-xl font-mono font-extrabold text-sm bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 active:scale-95 transition">+15</button>
+            <button onclick="addGripperReps(20)" class="py-3 rounded-xl font-mono font-extrabold text-sm bg-slate-100 hover:bg-slate-200 text-slate-900 active:scale-95 transition">+20</button>
+          </div>
+
+          <button id="gripperMetroBtn" onclick="toggleGripperMetronome()"
+            class="w-full py-3.5 px-4 rounded-xl font-bold text-xs bg-slate-900 text-white transition">
+            Bật nhịp tự động (2 giây / lần)
+          </button>
+        </div>
+
+        <div class="lg:col-span-7 lg:order-1 clean-card rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div class="text-[11px] font-bold text-red-600 uppercase">KÌM BÓP TAY CHỈNH LỰC • LÒ XO ĐỎ</div>
+              <h2 class="text-base sm:text-lg font-extrabold text-slate-900 mt-0.5">
+                Điều Chỉnh Mức Lực Kìm Bóp Tay
+              </h2>
+            </div>
+            <div class="text-right bg-slate-50 px-3.5 py-2 rounded-xl border border-slate-200">
+              <div class="text-[10px] font-bold text-slate-400 uppercase">Mức Lực</div>
+              <div id="gripperResValueBadge" class="text-xl font-extrabold text-blue-600 font-mono">45 / 200</div>
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <div class="flex justify-between text-[11px] font-mono font-semibold text-slate-500">
+              <span>5 kg</span>
+              <span>Mức do dụng cụ ghi</span>
+              <span>100 kg</span>
+              <span>200 kg</span>
+            </div>
+            <input id="gripperRangeSlider" type="range" min="5" max="200" step="5" value="45"
+              oninput="setGripperResistance(this.value)"
+              class="w-full h-2.5 bg-slate-200 rounded-lg cursor-pointer" />
+          </div>
+
+          <div id="mcs200PresetGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        </div>
+      </div>
+
+      <!-- Thư Viện 05 Thế Cầm Kìm Bóp Tay Thực Tế Của Bạn -->
+      <div class="clean-card rounded-2xl p-4 sm:p-5 space-y-4">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">05 Bài Tập Với Kìm Bóp Tay (Tham Khảo Hình Sản Phẩm)</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Chạm vào từng thế cầm để mở đồng hồ dẫn tập và mô phỏng tương ứng</p>
+        </div>
+        <div id="gripper5PosesGallery" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5"></div>
+      </div>
+
+    </section>
+
+    <!-- =====================================================================
+         TAB 3: DINH DƯỠNG THAM KHẢO
+         ===================================================================== -->
+    <section id="view_nutrition" class="hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-7 clean-card rounded-2xl overflow-hidden">
+          <div class="p-4 sm:p-5 border-b border-slate-200 space-y-4">
+            <div>
+              <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Dinh dưỡng tham khảo</h2>
+              <p id="nutritionGoals" class="text-xs text-slate-500 mt-0.5">Mục tiêu hàng ngày: 2.200 kcal • 100g Protein • 8 cốc nước</p>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5">
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="text-[10px] font-bold uppercase text-slate-500">Calories</div>
+                <div class="text-sm sm:text-base font-extrabold font-mono text-slate-900 mt-0.5"><span id="nutriCalValue">0</span>/<span id="calGoal">2200</span></div>
+                <div class="w-full h-1.5 bg-slate-200 rounded-full mt-2 overflow-hidden">
+                  <div id="nutriCalBar" class="h-full bg-amber-500 transition-all duration-300" style="width:0%"></div>
+                </div>
+              </div>
+
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="text-[10px] font-bold uppercase text-slate-500">Protein</div>
+                <div class="text-sm sm:text-base font-extrabold font-mono text-slate-900 mt-0.5"><span id="nutriProtValue">0</span>/<span id="proteinGoal">100</span>g</div>
+                <div class="w-full h-1.5 bg-slate-200 rounded-full mt-2 overflow-hidden">
+                  <div id="nutriProtBar" class="h-full bg-emerald-600 transition-all duration-300" style="width:0%"></div>
+                </div>
+              </div>
+
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="text-[10px] font-bold uppercase text-slate-500"><span id="waterHeading">Nước</span></div>
+                <div class="text-sm sm:text-base font-extrabold font-mono text-slate-900 mt-0.5"><span id="waterGlassValue">0</span>/<span id="waterGoal">8</span></div>
+                <div class="flex gap-1.5 mt-1.5">
+                  <button onclick="changeWater(-1)" class="flex-1 py-0.5 rounded bg-white border border-slate-200 text-xs font-mono font-bold text-slate-700">-</button>
+                  <button onclick="changeWater(1)" class="flex-1 py-0.5 rounded bg-blue-600 text-white text-xs font-mono font-bold">+</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="mealChecklistContainer" class="divide-y divide-slate-100"></div>
+        </div>
+
+        <div class="lg:col-span-5 clean-card rounded-2xl p-4 sm:p-5 space-y-3 text-xs">
+          <h3 class="text-sm font-extrabold text-slate-900">Khung Giờ Ăn Phối Hợp Lịch Tập</h3>
+          <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200/80 space-y-1">
+            <div class="font-bold text-amber-900">Ca Sáng (07:30 – 08:00): Bàn E-KING &amp; Dây Đỏ</div>
+            <p class="text-slate-700 leading-relaxed">
+              07:00 ăn nhẹ 1 quả chuối hoặc sữa ấm. 08:15 ăn sáng giàu đạm (Phở bò / Bánh mì 2 trứng) để phục hồi cơ ngực, vai, lưng.
+            </p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-blue-50/70 border border-blue-200/80 space-y-1">
+            <div class="font-bold text-blue-900">Ca Tối (20:30 – 21:00): Bổ trợ tùy chọn</div>
+            <p class="text-slate-700 leading-relaxed">
+              Ăn tối trước 19:00 đủ 1.5–2 chén cơm + thịt/cá/trứng. Chọn giờ tập thoải mái; buổi bổ trợ có thể bỏ qua khi mệt.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         TAB 4: THEO DÕI CÂN NẶNG
+         ===================================================================== -->
+    <section id="view_progress" class="hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-6 clean-card rounded-2xl p-4 sm:p-5 space-y-4">
+          <div>
+            <h2 id="weightHeading" class="text-base sm:text-lg font-extrabold text-slate-900">Tiến độ cân nặng</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Đo vào buổi sáng sau khi ngủ dậy mỗi tuần 1 lần</p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+            <div class="flex items-baseline justify-between">
+              <div>
+                <div class="text-[10px] font-bold uppercase text-slate-500">Hiện Tại</div>
+                <div id="progCurrentWeight" class="text-3xl font-extrabold font-mono text-blue-600">Chưa ghi cân</div>
+              </div>
+              <div class="text-right">
+                <div class="text-[10px] font-bold uppercase text-slate-500">Thay Đổi</div>
+                <div id="progWeightDiff" class="text-sm font-mono font-bold text-emerald-600">—</div>
+              </div>
+            </div>
+            <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+              <div id="progWeightBar" class="h-full bg-blue-600 transition-all duration-300" style="width: 15%"></div>
+            </div>
+          </div>
+
+          <form onsubmit="addWeightEntry(event)" class="space-y-2.5">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <input id="newWeightInput" type="number" step="0.1" min="40" max="120" required
+                class="px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-sm font-mono font-bold text-slate-900"
+                aria-label="Cân nặng (kg)" placeholder="Số kg" />
+              <input id="newWeightNote" type="text" maxlength="500" aria-label="Ghi chú cân nặng"
+                class="sm:col-span-2 px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-xs text-slate-900"
+                placeholder="Ghi chú (vd: Đẩy vạch xanh T3-T8 12 cái)" />
+            </div>
+            <button type="submit"
+              class="w-full py-3 rounded-xl bg-slate-900 text-white font-bold text-xs active:scale-95 transition">
+              Lưu Cân Nặng
+            </button>
+          </form>
+        </div>
+
+        <div class="lg:col-span-6 clean-card rounded-2xl overflow-hidden">
+          <div class="px-4 py-3.5 border-b border-slate-200 bg-slate-50/50">
+            <h3 class="text-sm font-extrabold text-slate-900">Nhật Ký Cân Nặng</h3>
+          </div>
+          <div id="weightLogList" class="divide-y divide-slate-100 max-h-80 overflow-y-auto"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== NATIVE iOS/ANDROID BOTTOM TAB BAR ==================== -->
+  <nav aria-label="Điều hướng chính"
+    class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-xl border-t border-slate-200 px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom,0px))]">
+    <div class="flex items-center justify-around max-w-md mx-auto">
+      <button id="mobNav_simulator" onclick="switchMainTab('simulator')"
+        class="flex-1 py-2 px-1 flex flex-col items-center justify-center gap-1 text-blue-600 font-bold transition active:scale-95">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6.5 6.5 17.5 17.5"/><path d="m21 21-1-1"/><path d="m3 3 1 1"/><path d="m18 22 4-4"/><path d="m2 6 4-4"/><path d="m3 10 7-7"/><path d="m14 21 7-7"/>
+        </svg>
+        <span class="text-[10px]">Buổi Tập</span>
+      </button>
+
+      <button id="mobNav_gripper" onclick="switchMainTab('gripper')"
+        class="flex-1 py-2 px-1 flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-700 font-medium transition active:scale-95">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>
+        </svg>
+        <span class="text-[10px]">05 Bài Kìm</span>
+      </button>
+
+      <button id="mobNav_nutrition" onclick="switchMainTab('nutrition')"
+        class="flex-1 py-2 px-1 flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-700 font-medium transition active:scale-95">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-8 6-12.22A4.91 4.91 0 0 0 17 5c-2.22 0-4 1.44-5 2-1-.56-2.78-2-5-2a4.9 4.9 0 0 0-5 4.78C2 14 5 22 8 22c1.25 0 2.5-1.06 4-1.06Z"/><path d="M10 2c1 .5 2 2 2 5"/>
+        </svg>
+        <span class="text-[10px]">Dinh Dưỡng</span>
+      </button>
+
+      <button id="mobNav_progress" onclick="switchMainTab('progress')"
+        class="flex-1 py-2 px-1 flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-slate-700 font-medium transition active:scale-95">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+        </svg>
+        <span class="text-[10px]">Tiến Độ</span>
+      </button>
+    </div>
+  </nav>
+
+  <script src="data.js?v=core10"></script>
+  <script src="biomech.js?v=core10"></script>
+  <script src="app.js?v=core10"></script>
+  <script src="training.js?v=core10"></script>
+  <script src="board-view.js?v=core10"></script>
+<script src="studio.js?v=core10"></script>
+<script src="coach.js?v=core10"></script>
+<script src="program.js?v=core10c"></script>
+<script src="kit-render.js?v=core10"></script>
+<script src="session.js?v=core10"></script>
+<script src="core-motion.js?v=core10c"></script>
+<script src="lesson-sources.js?v=lesson1"></script><script type="module" src="lesson-player.mjs?v=lesson1"></script></body>
+</html>
+
+
+
+
+
+
+
