@@ -50,16 +50,16 @@ async function createStage(){
   const gripper=new T.Group();for(const sign of [-1,1]){const m=new T.Mesh(new T.CylinderGeometry(.013,.013,.10,12),new T.MeshStandardMaterial({color:'#a73c32'}));m.position.x=sign*.023;gripper.add(m);}const spring=new T.Mesh(new T.TorusGeometry(.026,.005,8,20,Math.PI*1.6),new T.MeshStandardMaterial({color:'#59676b',metalness:.6,roughness:.3}));spring.position.y=.06;gripper.add(spring);scene.add(gripper);
   const loaded=await new GLTFLoader().loadAsync('character.glb');recolorCharacter(loaded.scene);scene.add(loaded.scene);const rig=new FitnessRig(loaded.scene);
   stage={renderer,scene,camera,controls,rig,mat,board,handles,bands,weights,gripper};
-  new ResizeObserver(()=>sizeStage()).observe(wrap);sizeStage();$l('lesson3DStatus').textContent='Kéo để xoay · Chụm hai ngón để phóng to';return stage;
+  new ResizeObserver(()=>sizeStage()).observe(wrap);sizeStage();$l('lesson3DStatus').textContent='Chọn góc nhìn; bật kéo xoay nếu muốn tự chỉnh';return stage;
 }
-function sizeStage(){if(!stage)return;const r=$l('lesson3DViewport').getBoundingClientRect();if(r.width<1||r.height<1)return;stage.renderer.setSize(r.width,r.height,false);stage.camera.aspect=r.width/r.height;stage.camera.updateProjectionMatrix();}
+function sizeStage(){if(!stage)return;const r=$l('lesson3DViewport').getBoundingClientRect();if(r.width<1||r.height<1)return;stage.renderer.setSize(r.width,r.height,false);stage.camera.aspect=r.width/r.height;stage.camera.updateProjectionMatrix();setView($l('lessonCamera').querySelector('[aria-pressed="true"]')?.dataset.view||'auto');}
 function setView(view='auto'){
   if(!stage)return;const ex=getCurrentExercise(),floor=['crunch','reverse_crunch','heel_touch','plank','glute_bridge','pushup','seated_row'].includes(ex.animType),target=floor?V(0,.28,0):V(0,.94,0);let eye=floor?V(2.8,1.65,1.4):V(2.7,1.65,3.1);
   if(view==='front')eye=floor?V(0,2.5,2.8):V(0,1.25,4.0);
   if(view==='side')eye=floor?V(3.2,1.1,.1):V(3.7,1.3,.1);
   if(view==='top'){eye=V(.001,3.4,.01);target.set(0,.1,0);}
   if(view==='hands'){target.copy(stage.rig.contacts.hands[0]||V(0,1,0));eye.copy(target).add(V(.65,.40,.60));}
-  stage.camera.position.copy(eye);stage.controls.target.copy(target);stage.camera.up.set(0,1,0);stage.controls.update();
+  eye.sub(target).multiplyScalar(Math.max(1,1/stage.camera.aspect)).add(target);stage.camera.position.copy(eye);stage.controls.target.copy(target);stage.camera.up.set(0,1,0);stage.controls.update();
   $l('lessonCamera').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===view)));
 }
 function paintProps(ex,contacts){
