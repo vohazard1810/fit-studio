@@ -18,12 +18,13 @@ function corePose(type,t){
   let hip=pt(173,202),rib,shoulder,knees=[],feet=[],shoulders=[],elbows=[],hands=[];
   if(type==='heel_touch'){
     const lean=(t*2-1)*.17;hip=pt(176,158);rib=corePolar(hip,24,-Math.PI/2+lean*.45);shoulder=corePolar(rib,26,-Math.PI/2+lean);
-    feet=[pt(140,171),pt(212,171)];
+    feet=[pt(151,188),pt(201,188)];
     for(let i=0;i<2;i++){
       const h=pt(hip.x+(i?10:-10),hip.y),s=pt(shoulder.x+(i?17:-17),shoulder.y);
-      knees.push(athleteBend(h,feet[i],37,34,i?1:-1));shoulders.push(s);
+      // Top projection: knees bend toward the ceiling, not out into a frog pose.
+      knees.push(pt(hip.x+(i?18:-18),174));shoulders.push(s);
       const active=i?t:1-t,target=mixPt(pt(s.x+(i?12:-12),s.y+44),feet[i],active);
-      const dx=target.x-s.x,dy=target.y-s.y,scale=Math.min(1,55/Math.hypot(dx,dy));hands.push(pt(s.x+dx*scale,s.y+dy*scale));elbows.push(athleteBend(s,hands[i],29,27,i?1:-1));
+      const dx=target.x-s.x,dy=target.y-s.y,scale=Math.min(1,66/Math.hypot(dx,dy));hands.push(pt(s.x+dx*scale,s.y+dy*scale));elbows.push(athleteBend(s,hands[i],34,33,i?-1:1));
     }
   }else if(type==='plank'){
     const toe=pt(64,214);shoulder=pt(245,152);hip=mixPt(toe,shoulder,.54);rib=mixPt(hip,shoulder,.5);
@@ -46,7 +47,10 @@ function coreStroke(ctx,a,b,width,color){ctx.strokeStyle=color;ctx.lineWidth=wid
 function coreHead(ctx,p,type){
   const a=Math.atan2(p.shoulder.y-p.rib.y,p.shoulder.x-p.rib.x),neck=corePolar(p.shoulder,7,a),head=corePolar(p.shoulder,19,a);
   coreStroke(ctx,p.shoulder,neck,7,'#d4a17e');ctx.fillStyle='#e8b997';ctx.beginPath();ctx.ellipse(head.x,head.y,9,11,p.top?0:a,0,Math.PI*2);ctx.fill();
-  ctx.strokeStyle='#263b43';ctx.lineWidth=4;ctx.beginPath();ctx.arc(head.x,head.y,8,p.top?Math.PI:0,p.top?Math.PI*2:Math.PI);ctx.stroke();
+  ctx.fillStyle='#263b43';ctx.beginPath();
+  if(p.top){ctx.moveTo(head.x-9,head.y+1);ctx.bezierCurveTo(head.x-11,head.y-14,head.x+11,head.y-14,head.x+9,head.y+1);ctx.lineTo(head.x+5,head.y-5);ctx.quadraticCurveTo(head.x,head.y-10,head.x-5,head.y-4);}
+  else{ctx.moveTo(head.x-8,head.y-4);ctx.bezierCurveTo(head.x-15,head.y+7,head.x+6,head.y+15,head.x+7,head.y+5);ctx.quadraticCurveTo(head.x-4,head.y+10,head.x-8,head.y-4);}
+  ctx.closePath();ctx.fill();
   if(!p.top){const face=type==='plank'?1:-1;ctx.fillStyle='#e8b997';ctx.beginPath();ctx.moveTo(head.x+4,head.y);ctx.lineTo(head.x+8,head.y+face*7);ctx.lineTo(head.x,head.y+face*6);ctx.fill();ctx.fillStyle='#314244';ctx.beginPath();ctx.arc(head.x+4,head.y+face*3,.9,0,Math.PI*2);ctx.fill();}
 }
 function coreBody(ctx,p){
@@ -59,9 +63,10 @@ function coreBody(ctx,p){
 function renderCoreMotion(ctx,ox,vw,vh,ex,t){
   const p=corePose(ex.animType,t),top=p.top;
   ctx.save();ctx.beginPath();ctx.rect(ox,0,vw,vh);ctx.clip();
-  const scale=Math.min(vw/350,vh/270)*.96;ctx.translate(ox+(vw-350*scale)/2,(vh-270*scale)/2);ctx.scale(scale,scale);
+  const worldHeight=top?240:180,offsetY=top?12:90,scale=Math.min(vw/320,vh/worldHeight)*.94;
+  ctx.translate(ox+(vw-320*scale)/2-15*scale,(vh-worldHeight*scale)/2-offsetY*scale);ctx.scale(scale,scale);
   ctx.fillStyle='#e3e9dc';ctx.beginPath();ctx.roundRect(37,top?62:213,282,top?171:9,top?18:4);ctx.fill();
-  ctx.font='10px Arial';ctx.fillStyle='#607a6b';ctx.textAlign='center';ctx.fillText(top?'GÓC TRÊN · TAY TRÁI / PHẢI':ex.animType==='plank'?'GIỮ TĨNH · THỞ ĐỀU':'GÓC NGANG · CUỘN NHỎ, HẠ CHẬM',175,32);
+  ctx.font='10px Arial';ctx.fillStyle='#607a6b';ctx.textAlign='center';ctx.fillText(top?'GÓC TRÊN · TAY TRÁI / PHẢI':ex.animType==='plank'?'GIỮ TĨNH · THỞ ĐỀU':'GÓC NGANG · CUỘN NHỎ, HẠ CHẬM',175,top?32:104);
   for(let i=1;i>=0;i--){
     const h=pt(p.hip.x+(top?(i?10:-10):(i?2:-2)),p.hip.y-(top?0:i?2:0)),shade=i?'#b99c85':'#d5a282';
     coreStroke(ctx,h,p.knees[i],top?13:15,shade);coreStroke(ctx,p.knees[i],p.feet[i],top?9:10,shade);coreStroke(ctx,h,mixPt(h,p.knees[i],.45),top?16:18,i?'#51646a':'#273e49');
