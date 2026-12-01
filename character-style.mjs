@@ -10,7 +10,7 @@ export function refineCharacter(root){
   }
   root.traverse(mesh=>{
     if(!mesh.isMesh)return;
-    const material=new T.MeshStandardMaterial({color:'#f1c4a2',roughness:.88,metalness:0});
+    const material=new T.MeshStandardMaterial({color:'#ffffff',roughness:.88,metalness:0});
     if(mesh.name==='Eyes'||mesh.name==='Eyebrows'){material.color.set('#344649');mesh.material=material;return;}
     const geometry=mesh.geometry.clone(),pos=geometry.attributes.position,colors=new Float32Array(pos.count*3),color=new T.Color(),point=new T.Vector3();
     for(let i=0;i<pos.count;i++){
@@ -32,7 +32,7 @@ export function refineCharacter(root){
       let shade='#e3b18d';
       if(y<.105)shade='#33484b';
       else if(y<.93&&x<.31)shade='#344953';
-      else if(y<1.53&&(x<.32||(x<.67&&y>1.33)))shade='#42796e';
+      else if((y>.92&&y<1.57&&x<.32)||(x>=.25&&x<.67&&y>1.30&&y<1.63))shade='#42796e';
       color.set(shade);colors.set([color.r,color.g,color.b],i*3);
     }
     pos.needsUpdate=true;geometry.computeVertexNormals();

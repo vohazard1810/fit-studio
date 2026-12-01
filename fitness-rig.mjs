@@ -117,7 +117,11 @@ export class FitnessRig{
       if(p.arms==='lateral'||p.arms==='fly')palm.set(-sign*Math.cos(.08+1.35*t),-Math.sin(.08+1.35*t),0);
       this.orientPalm(side,palm);
       const gripping=['overhead_press','seated_row','bent_row','bicep_curl','squat','rdl','db_press','db_lateral','db_reverse_fly','db_split_squat','db_calf','pushup','gripper_1'].includes(type);
-      if(gripping)this.fingerCurl(side,type==='gripper_1'?.55+.40*t:.95);
+      if(gripping){
+        this.fingerCurl(side,type==='gripper_1'?.55+.40*t:.95);
+        this.point('thumb_01_'+side,'thumb_02_'+side,this.position('index_02_'+side));
+        this.point('thumb_02_'+side,'thumb_03_'+side,this.position('middle_02_'+side));
+      }
     }
     this.scene.updateMatrixWorld(true);this.lastPose=p;
     this.contacts={feet:['l','r'].map(s=>this.position('ball_'+s)),hands:['l','r'].map(s=>this.position('hand_'+s).lerp(this.position('middle_01_'+s),.75))};

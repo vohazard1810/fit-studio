@@ -6,7 +6,7 @@ The character geometry, skin weights and 65-bone rig are Quaternius **Universal 
 - Official download: https://quaternius.itch.io/universal-base-characters
 - CC0: https://creativecommons.org/publicdomain/zero/1.0/
 - Source pack file: `Base Characters/Godot - UE/Superhero_Male_FullBody.gltf`
-- The GLB was retrieved from the public CC0 packaging at https://github.com/programasweights/avatar/blob/main/public/assets/character.glb (Git blob `b3fd79533fdb9fcedd077744f7e120920eb6cc97`, 741320 bytes). Geometry and rig are unchanged; the app applies clothing/skin colours at runtime.
+- The GLB was retrieved from the public CC0 packaging at https://github.com/programasweights/avatar/blob/main/public/assets/character.glb (Git blob `b3fd79533fdb9fcedd077744f7e120920eb6cc97`, 741320 bytes). The source GLB is unchanged. At runtime, character-style.mjs gently narrows limb surfaces, averages surface normals and applies sportswear/skin colours. Bone lengths and skin weights are retained.
 - No Mixamo model or animation is included. The exercise movement curves, IK and props in this app are authored in code. They are illustrative motion, not motion capture or certified coaching.
 
 Three.js r180, GLTFLoader, OrbitControls and BufferGeometryUtils are MIT licensed. The full license is retained in `vendor/THREE-LICENSE.txt`. Source: https://github.com/mrdoob/three.js/tree/r180

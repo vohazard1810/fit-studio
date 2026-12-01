@@ -1,9 +1,9 @@
 import * as T from './vendor/three.module.min.js';
 import {GLTFLoader} from './vendor/GLTFLoader.js';
 import {OrbitControls} from './vendor/OrbitControls.js';
-import {FitnessRig,MOTION_TYPES,V,motionPhase} from './fitness-rig.mjs?v=limbs3';
+import {FitnessRig,MOTION_TYPES,V,motionPhase} from './fitness-rig.mjs?v=limbs4';
 
-import {refineCharacter} from './character-style.mjs?v=limbs3';
+import {refineCharacter} from './character-style.mjs?v=limbs4';
 
 let stage=null,stagePromise=null,mode='video',playing=false,phase=0,lastTime=0,currentKey='',shownType='',contextLost=false;
 const $l=id=>document.getElementById(id);
@@ -22,19 +22,6 @@ function boardHandTargets(){
   if(!variant)return [V(.22,.13,.60),V(-.22,.13,.60)];
   const point=keys=>{const pts=keys.map(k=>BOARD_HOLES[k]),x=(pts[0].x+pts[1].x)/2,z=(pts[0].y+pts[1].y)/2;return V((x/1004-.5)*.80,.13,.60+(z/310-.5)*.25);};
   return [point(variant.rightHoles),point(variant.leftHoles)];
-}
-function recolorCharacter(root){
-  root.traverse(n=>{
-    if(!n.isMesh)return;const material=new T.MeshStandardMaterial({color:0xffffff,roughness:.72,metalness:.02});
-    if(n.name==='Eyes'||n.name==='Eyebrows'){material.color.set('#263d41');n.material=material;return;}
-    const pos=n.geometry.attributes.position,colors=new Float32Array(pos.count*3),c=new T.Color();
-    for(let i=0;i<pos.count;i++){
-      const x=Math.abs(pos.getX(i)),y=pos.getY(i);let color='#d9aa87';
-      if(y<.11)color='#263e43';else if(y>.58&&y<.96&&x<.30)color='#243e49';else if(y>.91&&y<1.51&&x<.30)color='#376e63';
-      c.set(color);colors[i*3]=c.r;colors[i*3+1]=c.g;colors[i*3+2]=c.b;
-    }
-    n.geometry.setAttribute('color',new T.BufferAttribute(colors,3));material.vertexColors=true;n.material=material;
-  });
 }
 function cylinderBetween(mesh,a,b,radius){const delta=b.clone().sub(a);mesh.position.copy(a).add(b).multiplyScalar(.5);mesh.quaternion.setFromUnitVectors(V(0,1,0),delta.clone().normalize());mesh.scale.set(radius,Math.max(.0001,delta.length()),radius);}
 function dumbbell(){const g=new T.Group(),m=new T.MeshStandardMaterial({color:'#28474b',roughness:.52}),steel=new T.MeshStandardMaterial({color:'#a7b7b5',metalness:.55,roughness:.36});const handle=new T.Mesh(new T.CylinderGeometry(.013,.013,.13,14),steel);handle.rotation.z=Math.PI/2;g.add(handle);for(const x of [-.073,.073]){const w=new T.Mesh(new T.CylinderGeometry(.052,.052,.036,16),m);w.rotation.z=Math.PI/2;w.position.x=x;g.add(w);}return g;}
