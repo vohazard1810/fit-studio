@@ -58,6 +58,16 @@ export class FitnessRig{
     b.quaternion.copy(b.parent.getWorldQuaternion(new T.Quaternion()).invert().multiply(world));b.updateWorldMatrix(false,true);
   }
   point(name,child,target){this.aim(name,child,target.clone().sub(this.position(name)));}
+  orientPalm(side,desired){
+    const axis=this.position('middle_01_'+side).sub(this.position('hand_'+side)).normalize();
+    const across=this.position('index_01_'+side).sub(this.position('pinky_01_'+side)).normalize();
+    const normal=axis.clone().cross(across).normalize().multiplyScalar(side==='l'?1:-1);
+    const projected=desired.clone().addScaledVector(axis,-desired.dot(axis));
+    if(projected.lengthSq()<1e-6)return;projected.normalize();
+    const angle=Math.atan2(axis.dot(normal.clone().cross(projected)),normal.dot(projected));
+    const bone=this.bones['hand_'+side],world=new T.Quaternion().setFromAxisAngle(axis,angle).multiply(bone.getWorldQuaternion(new T.Quaternion()));
+    bone.quaternion.copy(bone.parent.getWorldQuaternion(new T.Quaternion()).invert().multiply(world));bone.updateWorldMatrix(false,true);
+  }
   limb(side,arm,target,pole){
     const names=arm?['upperarm','lowerarm','hand']:['thigh','calf','foot'],start=this.position(names[0]+'_'+side),lengths=arm?[this.lengths['arm_'+side],this.lengths['forearm_'+side]]:[this.lengths['thigh_'+side],this.lengths['shin_'+side]];
     const result=twoBone(start,target,...lengths,pole);this.point(names[0]+'_'+side,names[1]+'_'+side,result.middle);this.point(names[1]+'_'+side,names[2]+'_'+side,result.end);return result;
@@ -65,7 +75,7 @@ export class FitnessRig{
   fingerCurl(side,amount){
     const wrist=this.position('hand_'+side),along=this.position('middle_01_'+side).sub(wrist).normalize(),across=this.position('index_01_'+side).sub(this.position('pinky_01_'+side)).normalize(),normal=along.clone().cross(across).normalize().multiplyScalar(side==='l'?1:-1);
     for(const finger of ['index','middle','ring','pinky'])for(let j=1;j<=3;j++){
-      const b=this.bones[finger+'_0'+j+'_'+side],child=b.children.find(n=>n.isBone);if(!child)continue;const dir=child.getWorldPosition(V()).sub(b.getWorldPosition(V())).normalize(),axis=dir.clone().cross(normal.clone().negate()).normalize(),world=new T.Quaternion().setFromAxisAngle(axis,amount*(j===1?.65:.9)).multiply(b.getWorldQuaternion(new T.Quaternion()));
+      const b=this.bones[finger+'_0'+j+'_'+side],child=b.children.find(n=>n.isBone);if(!child)continue;const dir=child.getWorldPosition(V()).sub(b.getWorldPosition(V())).normalize(),axis=dir.clone().cross(normal).normalize(),world=new T.Quaternion().setFromAxisAngle(axis,amount*(j===1?.65:.9)).multiply(b.getWorldQuaternion(new T.Quaternion()));
       b.quaternion.copy(b.parent.getWorldQuaternion(new T.Quaternion()).invert().multiply(world));b.updateWorldMatrix(false,true);
     }
   }
@@ -100,8 +110,14 @@ export class FitnessRig{
       if(type==='gripper_1'){target=V(sign*.22,p.hip.y+.23,.26);pole.set(0,-1,0);fingerDirection.set(0,0,1);}
       if(target)this.limb(side,true,target,pole);
       this.aim('hand_'+side,'middle_01_'+side,fingerDirection);
+      let palm=V(-sign,0,0);
+      if(p.floor)palm.set(0,-1,0);
+      if(p.arms==='press'||p.arms==='rack')palm.set(0,0,1);
+      if(p.arms==='curl')palm.set(0,Math.sin(2.25*t),Math.cos(2.25*t));
+      if(p.arms==='lateral'||p.arms==='fly')palm.set(-sign*Math.cos(.08+1.35*t),-Math.sin(.08+1.35*t),0);
+      this.orientPalm(side,palm);
       const gripping=['overhead_press','seated_row','bent_row','bicep_curl','squat','rdl','db_press','db_lateral','db_reverse_fly','db_split_squat','db_calf','pushup','gripper_1'].includes(type);
-      if(gripping)this.fingerCurl(side,type==='gripper_1'?.45+.45*t:.72);
+      if(gripping)this.fingerCurl(side,type==='gripper_1'?.55+.40*t:.95);
     }
     this.scene.updateMatrixWorld(true);this.lastPose=p;
     this.contacts={feet:['l','r'].map(s=>this.position('ball_'+s)),hands:['l','r'].map(s=>this.position('hand_'+s).lerp(this.position('middle_01_'+s),.75))};

@@ -1,7 +1,9 @@
 import * as T from './vendor/three.module.min.js';
 import {GLTFLoader} from './vendor/GLTFLoader.js';
 import {OrbitControls} from './vendor/OrbitControls.js';
-import {FitnessRig,MOTION_TYPES,V,motionPhase} from './fitness-rig.mjs';
+import {FitnessRig,MOTION_TYPES,V,motionPhase} from './fitness-rig.mjs?v=limbs3';
+
+import {refineCharacter} from './character-style.mjs?v=limbs3';
 
 let stage=null,stagePromise=null,mode='video',playing=false,phase=0,lastTime=0,currentKey='',shownType='',contextLost=false;
 const $l=id=>document.getElementById(id);
@@ -48,7 +50,7 @@ async function createStage(){
   const handles=[0,1].map(()=>{const h=new T.Mesh(new T.CylinderGeometry(.016,.016,.11,14),new T.MeshStandardMaterial({color:'#335559'}));h.rotation.z=Math.PI/2;scene.add(h);return h;});
   const bands=Array.from({length:26},()=>{const m=new T.Mesh(new T.CylinderGeometry(1,1,1,7),new T.MeshStandardMaterial({color:'#b83e33',roughness:.65}));scene.add(m);return m;});const weights=[dumbbell(),dumbbell()];weights.forEach(m=>scene.add(m));
   const gripper=new T.Group();for(const sign of [-1,1]){const m=new T.Mesh(new T.CylinderGeometry(.013,.013,.10,12),new T.MeshStandardMaterial({color:'#a73c32'}));m.position.x=sign*.023;gripper.add(m);}const spring=new T.Mesh(new T.TorusGeometry(.026,.005,8,20,Math.PI*1.6),new T.MeshStandardMaterial({color:'#59676b',metalness:.6,roughness:.3}));spring.position.y=.06;gripper.add(spring);scene.add(gripper);
-  const loaded=await new GLTFLoader().loadAsync('character.glb');recolorCharacter(loaded.scene);scene.add(loaded.scene);const rig=new FitnessRig(loaded.scene);
+  const loaded=await new GLTFLoader().loadAsync('character.glb');refineCharacter(loaded.scene);scene.add(loaded.scene);const rig=new FitnessRig(loaded.scene);
   stage={renderer,scene,camera,controls,rig,mat,board,handles,bands,weights,gripper};
   new ResizeObserver(()=>sizeStage()).observe(wrap);sizeStage();$l('lesson3DStatus').textContent='Chọn góc nhìn; bật kéo xoay nếu muốn tự chỉnh';return stage;
 }
