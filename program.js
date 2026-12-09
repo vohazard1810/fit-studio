@@ -30,30 +30,33 @@ applyTrainingPlan=function(){
     if(i===6)return;
     if(i%3===0){
       const press=personal.pressOption==='dumbbells'?db(i,'db_press',2,'12–20 lần','Đẩy vai với hai tạ','Vai trước • Tay sau'):band(i,'overhead_press',2,'8–15 lần','Đẩy vai với vòng dây','Vai trước • Tay sau');
-      d.exercises=[board(i,'blue',3),press,db(i,'db_lateral',2,'12–20 lần','Nâng tạ sang ngang','Vai giữa'),board(i,'green',2)];
-      if(i===3)d.exercises=[press,d.exercises[0],d.exercises[2],d.exercises[3]];
+      d.exercises=[board(i,'blue',3),board(i,'green',2),press,db(i,'db_lateral',1,'12–20 lần','Nâng tạ sang ngang','Vai giữa')];
+      d.tag='Đẩy • Ưu tiên tay sau';
     }else if(i%3===1){
-      const row=band(i,'seated_row',3,'10–20 lần','Ngồi kéo vòng dây','Lưng xô • Lưng giữa');
-      const bent=band(i,'bent_row',2,'10–20 lần','Gập hông kéo vòng dây','Lưng • Bả vai');
-      d.exercises=[row,bent,db(i,'db_reverse_fly',2,'12–20 lần','Mở vai sau với tạ','Vai sau'),band(i,'bicep_curl',2,'10–20 lần','Cuốn tay trước với vòng dây','Tay trước'),{...GRIPPER_5_EXERCISES[0],id:`kit9_${i}_grip`,name:'Bóp kìm • Lần lượt hai tay',sets:2,reps:'10–15 lần / mỗi tay',restSec:60}];
-      if(i===4){d.exercises[0].sets=2;d.exercises[1].sets=3;[d.exercises[0],d.exercises[1]]=[d.exercises[1],d.exercises[0]];}
+      const row=i===4
+        ? band(i,'bent_row',3,'10–20 lần','Gập hông kéo vòng dây','Lưng • Bả vai')
+        : band(i,'seated_row',3,'10–20 lần','Ngồi kéo vòng dây','Lưng xô • Lưng giữa');
+      const curl=band(i,'bicep_curl',3,'10–15 lần','Cuốn tay trước với vòng dây','Tay trước');
+      d.exercises=[row,curl,db(i,'db_reverse_fly',2,'12–20 lần','Mở vai sau với tạ','Vai sau'),{...GRIPPER_5_EXERCISES[0],id:`kit9_${i}_grip`,name:'Bóp kìm • Lần lượt hai tay',sets:2,reps:'10–15 lần / mỗi tay',restSec:60,optional:true}];
+      d.tag='Kéo • Ưu tiên tay trước';
     }else{
       d.tag='Chân • Đùi, mông, bắp chân';
       const squat=band(i,'squat',3,'10–20 lần','Squat với vòng dây','Đùi trước • Mông');
       const hinge=band(i,'rdl',3,'10–20 lần','Gập hông với vòng dây','Đùi sau • Mông');
-      const split=db(i,'db_split_squat',2,'8–15 lần / mỗi chân','Split squat với hai tạ','Đùi trước • Mông');
-      d.exercises=[squat,hinge,split,db(i,'db_calf',2,'15–25 lần','Nhón gót với hai tạ','Bắp chân')];
-      if(i===5){split.sets=3;d.exercises=[split,hinge,{...find('glute_bridge'),id:`kit9_${i}_bridge`,name:'Nâng hông trên thảm',sets:2,reps:'12–20 lần',equip:'Tay không • Thảm',restSec:60},d.exercises[3]];}
+      const split=db(i,'db_split_squat',3,'8–15 lần / mỗi chân','Split squat với hai tạ','Đùi trước • Mông');
+      const calf=db(i,'db_calf',2,'15–25 lần','Nhón gót với hai tạ','Bắp chân');
+      d.exercises=[squat,hinge,calf];
+      if(i===5){hinge.sets=2;d.exercises=[split,hinge,{...find('glute_bridge'),id:`kit9_${i}_bridge`,name:'Nâng hông trên thảm',sets:2,reps:'12–20 lần',equip:'Tay không • Thảm',restSec:60},calf];}
     }
     d.focus='Khởi động 5 phút • Buổi chính khoảng 30–40 phút. Giữ lại khoảng 2 lần còn làm được với form ổn định.';
   });
   EVENING_DAYS.forEach((d,i)=>{
     if(i===6){d.tag='Nghỉ tối';d.focus='Nghỉ phục hồi. Không cần tập bù bụng.';d.exercises=[restExercise('core10_sunday')];return;}
-    const main=[0,2,4].includes(i),types=['crunch','reverse_crunch','heel_touch','plank'];
+    const main=[0,3].includes(i),types=['crunch','reverse_crunch','heel_touch','plank'];
     const names={crunch:'Cuộn vai • Nhấn mạnh gập thân',reverse_crunch:'Cuộn hông ngược • Kiểm soát vùng bụng dưới',heel_touch:'Chạm gót luân phiên • Bụng bên',plank:'Plank cẳng tay • Giữ thân ổn định'};
     d.tag=main?'Bụng chính • 4 bài':'Bụng nhẹ • Tùy chọn';
     d.focus=main?'Bốn dạng động tác, mỗi bài 2 hiệp. Dừng trước khi mất tư thế. Bụng trên/dưới là vùng nhấn mạnh, không phải hai cơ tách biệt.':'Có thể bỏ qua. Nếu muốn giữ thói quen: mỗi bài 1 hiệp nhẹ, dừng xa mức hết sức. Còn mỏi hoặc ảnh hưởng buổi chính thì nghỉ.';
     d.exercises=types.map(type=>make(`pm${i}`,type,main?2:1,type==='plank'?(main?'20–30 giây':'10–15 giây'):type==='heel_touch'?(main?'10–15 lần / mỗi bên':'6–8 lần / mỗi bên'):type==='reverse_crunch'?(main?'8–12 lần':'6–8 lần'):(main?'10–15 lần':'6–8 lần'),{id:`core10_pm${i}_${type}`,name:names[type],muscle:type==='heel_touch'?'Cơ chéo bụng • Nghiêng thân':type==='plank'?'Cơ bụng phối hợp • Chống võng lưng':'Cơ thẳng bụng • Gập thân / cuộn chậu',equip:'Tay không • Thảm',restSec:main?45:30,durationSec:type==="plank"?(main?30:15):(main?40:25),optional:!main}));
   });
-  for(const d of [...MORNING_DAYS,...EVENING_DAYS])d.exercises.forEach((e,n)=>{const g=COACH_GUIDES[e.animType];if(g){e.formTip=[...g.setup,g.start,g.effort,g.return].join(' ');e.mistakeTip=g.check;}e.name=`${n+1}. ${e.name.replace(/^\d+\.\s*/,'')}`;});
+  for(const d of [...MORNING_DAYS,...EVENING_DAYS])d.exercises.forEach((e,n)=>{const g=COACH_GUIDES[e.animType];if(g){e.formTip=[...g.setup,g.start,g.effort,g.return].join(' ');e.mistakeTip=g.check;}if(e.animType==='bicep_curl')e.mistakeTip+=' Dây quá nặng? Dùng hai tạ 2 kg, mỗi tay một tạ; có thể tăng số lần nếu vẫn kiểm soát được.';e.name=`${n+1}. ${e.name.replace(/^\d+\.\s*/,'')}`;});
 };

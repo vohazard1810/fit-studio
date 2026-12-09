@@ -18,7 +18,7 @@ const $ = id => document.getElementById(id);
 const escapeText = value => String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function announce(message) { if($('appNotice')) $('appNotice').textContent=message; }
 function sessionSnapshot() {
-  return { date:appState.todayKey,slot:appState.timeSlot,day:appState.selectedDayIndex,exercise:appState.selectedExerciseIndex,
+  return { date:appState.todayKey,slot:appState.timeSlot,day:appState.selectedDayIndex,exercise:appState.selectedExerciseIndex,exerciseId:getCurrentExercise()?.id,
     set:appState.currentSet,mode:appState.timerMode,left:appState.timerSecondsLeft,total:appState.timerTotalSeconds,
     running:appState.timerRunning,deadline:timerDeadline,library:!!appState.gripperLibrary };
 }
@@ -52,6 +52,14 @@ loadState = function() {
     recoveredSession=!planChanged&&saved.session?.date===appState.todayKey?saved.session:null;
   } catch(error) { announce('Dữ liệu lưu chưa đọc được. Bạn có thể khôi phục từ bản sao lưu.'); }
   applyTrainingPlan();
+  // A checked exercise still needs any newly added sets; keep every saved set log.
+  for(const day of [...MORNING_DAYS,...EVENING_DAYS]){
+    for(const ex of day.exercises){
+      if(appState.completedExercises[ex.id]&&Object.keys(appState.completedSetsMap).some(k=>k.startsWith(ex.id+'_'))){
+        syncExerciseCompletion(ex);
+      }
+    }
+  }
 };
 updateHeaderStats = function() {
   const dates=new Set(Object.entries(appState.completedByDate||{}).filter(([,v])=>Object.values(v||{}).some(Boolean)).map(([d])=>d));
@@ -317,7 +325,24 @@ function savePersonal(event){event.preventDefault();const next={...personal};['s
 function restoreSession(){
   const s=recoveredSession;if(!s||!['morning','evening'].includes(s.slot)||!Number.isInteger(s.day)||s.day<0||s.day>6)return;
   appState.timeSlot=s.slot;setTimeSlot(s.slot);appState.gripperLibrary=!!s.library;selectDay(s.day);
-  const day=getActiveScheduleDays()[s.day];selectExercise(Math.max(0,Math.min(day.exercises.length-1,Number(s.exercise)||0)));
+  const day=getActiveScheduleDays()[s.day];
+  const oldOrders=[
+    ['pushup_blue','overhead_press_none','db_lateral_none','pushup_green'],
+    ['seated_row_none','bent_row_none','db_reverse_fly_none','bicep_curl_none','grip'],
+    ['squat_none','rdl_none','db_split_squat_none','db_calf_none'],
+    ['overhead_press_none','pushup_blue','db_lateral_none','pushup_green'],
+    ['bent_row_none','seated_row_none','db_reverse_fly_none','bicep_curl_none','grip'],
+  ];
+  const legacyOrder=!s.library&&s.slot==='morning'&&personal.profile!=='basic'?oldOrders[s.day]:null;
+  let savedId=s.exerciseId;
+  if(!savedId&&legacyOrder){
+    let suffix=legacyOrder[Number(s.exercise)||0];
+    if(suffix==='overhead_press_none'&&personal.pressOption==='dumbbells')suffix='db_press_none';
+    savedId=`kit9_${s.day}_${suffix}`;
+  }
+  const index=savedId?day.exercises.findIndex(e=>e.id===savedId):Math.max(0,Math.min(day.exercises.length-1,Number(s.exercise)||0));
+  if(index<0){selectExercise(0);return;}
+  selectExercise(index);
   const ex=getCurrentExercise();appState.currentSet=Math.min(ex.sets||1,Math.max(1,Number(s.set)||1));appState.timerMode=s.mode==='rest'?'rest':'work';
   appState.timerSecondsLeft=Math.max(0,Math.min(86400,Number(s.left)||0));appState.timerTotalSeconds=Math.max(1,Number(s.total)||ex.durationSec);
   if(s.running&&Number.isFinite(s.deadline)&&ex.sets){timerDeadline=s.deadline;appState.timerRunning=true;timerIntervalId=setInterval(timerTick,200);timerTick();}
