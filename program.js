@@ -49,7 +49,7 @@ applyTrainingPlan=function(){
   const useOT77=personal.kitMode!=='basic_kit';
   const source=MORNING_DAYS.flatMap(d=>d.exercises),find=type=>source.find(e=>e.animType===type);
   const make=(day,type,sets,reps,extra={})=>({...(find(type)||{}),id:`kit11_${day}_${type}_${extra.boardColor||'none'}`,name:type,animType:type,boardColor:'none',equip:'Tay không • Thảm',muscle:'',sets,reps,durationSec:45,restSec:75,...extra});
-  const board=(i,color,sets)=>make(i,'pushup',sets,'8–12 lần',{id:`kit9_${i}_pushup_${color}`,boardColor:color,name:color==='blue'?'Chống đẩy ngực trên bàn':'Chống đẩy thiên tay sau',equip:'Bàn E-KING • Theo sơ đồ tay cầm',muscle:'Ngực • Tay sau',restSec:90});
+  const board=(i,color,sets,extra={})=>make(i,'pushup',sets,'8–12 lần',{id:`kit9_${i}_pushup_${color}`,boardColor:color,name:color==='blue'?'Chống đẩy ngực trên bàn':color==='red'?'Chống đẩy ngực trên & vai (Vạch Đỏ)':'Chống đẩy thiên tay sau',equip:color==='red'?'Bàn E-KING • Lỗ T5–T11 & P5–P11':'Bàn E-KING • Theo sơ đồ tay cầm',muscle:color==='red'?'Ngực trên • Vai trước':'Ngực • Tay sau',restSec:90,...extra});
   const band=(i,type,sets,reps,name,muscle)=>make(i,type,sets,reps,{id:`kit9_${i}_${type}_none`,name,equip:'Dây vòng đỏ dài • Mỗi tay 1 nhánh',muscle,restSec:['rdl','squat','bent_row','seated_row'].includes(type)?90:75});
   const db2=(i,type,sets,reps,name,muscle)=>make(i,type,sets,reps,{id:`kit9_${i}_${type}_none`,name,equip:'2 tạ tay × 2 kg • Mỗi tay 1 tạ',muscle,restSec:type==='db_split_squat'?90:60,weighted:true,defaultKg:2});
   const otDb=(i,type,sets,reps,name,muscle,kg=6,single=false)=>make(i,type,sets,reps,{name,equip:single?'Tạ tay OT77 • 1 quả tạ (6–10 kg)':'Tạ tay OT77 • 2 tạ (đến 10 kg/tay)',muscle,restSec:['db_row','db_split_squat'].includes(type)?90:75,weighted:true,defaultKg:kg});
@@ -103,8 +103,9 @@ applyTrainingPlan=function(){
       }else if(i===3){
         d.tag='Đẩy B • Ngực, Vai, Tay sau';
         d.exercises=[
-          board(i,'blue',3),
-          otDb(i,'db_press',3,'8–12 lần','Đẩy vai với tạ tay OT77','Vai trước • Tay sau',6),
+          board(i,'blue',3,{name:'Chống đẩy ngực mở rộng (T1–T7)',equip:'Bàn E-KING • Lỗ T1–T7 & P1–P7'}),
+          board(i,'red',2),
+          otDb(i,'db_press',2,'8–12 lần','Đẩy vai với tạ tay OT77','Vai trước • Tay sau',6),
           otDb(i,'db_tricep_ext',3,'10–15 lần','Duỗi tay sau qua đầu 1 tạ','Đầu dài tay sau',8,true),
           db2(i,'db_lateral',2,'12–20 lần','Nâng tạ sang ngang','Vai giữa')
         ];
