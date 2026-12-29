@@ -1,10 +1,43 @@
-/* Session navigation never marks skipped exercises complete. */
-function kitEquipment(ex){return ex.animType==='rest'?'PHỤC HỒI':ex.equip.includes('tạ')?'TẠ 2 KG':ex.boardColor&&ex.boardColor!=='none'?'BÀN':ex.equip.includes('Dây')?'DÂY VÒNG':ex.animType.startsWith('gripper')?'KÌM':'THẢM';}
+/* Session navigation, OT77 plate helper, previous session log, and clean gripper-library exit. */
+function kitEquipment(ex){
+  if(!ex)return 'THẢM';
+  if(ex.animType==='rest')return 'PHỤC HỒI';
+  if(ex.animType?.startsWith('bb_'))return 'TẠ ĐÒN OT77';
+  if(ex.equip?.includes('OT77'))return 'TẠ OT77';
+  if(ex.equip?.includes('tạ'))return 'TẠ 2 KG';
+  if(ex.boardColor&&ex.boardColor!=='none')return 'BÀN';
+  if(ex.equip?.includes('Dây'))return 'DÂY VÒNG';
+  if(ex.animType?.startsWith('gripper'))return 'KÌM';
+  return 'THẢM';
+}
 function kitDay(){return getActiveScheduleDays()[appState.selectedDayIndex];}
 function kitMove(delta){const list=kitDay().exercises,next=appState.selectedExerciseIndex+delta;if(next>=list.length){kitSummary();return;}if(next<0)return;stopTimerInterval();selectExercise(next);saveState();}
 nextExercise=function(){kitMove(1);};
 function kitSelect(index){if(index<0||index>=kitDay().exercises.length)return;stopTimerInterval();studioOpenExercise(index);saveState();}
 function kitContinue(){const list=kitDay().exercises,index=list.findIndex(e=>e.sets&&!appState.completedExercises[e.id]);if(index>=0)selectExercise(index);studioBegin();}
+
+// Ensure exiting workout overview or switching tabs never leaves the user trapped in Gripper Library mode.
+const kitPrevOverview=studioOverview;
+studioOverview=function(){
+  if(appState.gripperLibrary){
+    appState.gripperLibrary=false;
+    appState.selectedDayIndex=appState.realWeekdayIndex;
+    appState.selectedExerciseIndex=0;
+    renderDaySelector();renderExercisePlaylist();
+  }
+  kitPrevOverview();
+};
+const kitPrevTab=switchMainTab;
+switchMainTab=function(tab){
+  if(tab==='simulator'&&!appState._openingGripperLibrary&&appState.gripperLibrary){
+    appState.gripperLibrary=false;
+    appState.selectedDayIndex=appState.realWeekdayIndex;
+    appState.selectedExerciseIndex=0;
+    renderDaySelector();renderExercisePlaylist();
+  }
+  kitPrevTab(tab);
+};
+
 function kitSessionRefresh(){
   if(!$('kitQueue'))return;
   const list=kitDay().exercises.filter(e=>e.sets),ex=getCurrentExercise(),current=appState.selectedExerciseIndex;
@@ -22,10 +55,44 @@ function kitSessionRefresh(){
   $('kitDose').textContent=ex.sets?`${ex.optional?'Tùy chọn · ':''}${ex.sets} hiệp × ${ex.reps} · Nghỉ ${ex.restSec||60}s`:'';
   $('kitSideNote').hidden=!/mỗi|hai tay/i.test(ex.reps);
   $('kitSideNote').textContent='Một hiệp gồm đủ hai bên. Ghi số lần/giây của bên ít hơn; không cộng hai bên.';
+
+  // OT77 Plate & Setup Helper
+  const plateEl=$('kitPlateHint');
+  if(plateEl){
+    const hint=typeof OT77_HINTS!=='undefined'&&personal.kitMode!=='basic_kit'?OT77_HINTS[ex.animType]:null;
+    plateEl.hidden=!hint;
+    if(hint)plateEl.innerHTML=`<strong>Mức tạ gợi ý: ${escapeText(hint.suggest)}</strong><span>${escapeText(hint.setup)}</span>`;
+  }
+
+  // Previous Session Progressive Overload Hint
+  const prevEl=$('kitPrevLog');
+  if(prevEl){
+    const prev=typeof getPreviousExerciseLog==='function'?getPreviousExerciseLog(ex):null;
+    prevEl.hidden=!prev;
+    if(prev){
+      const summary=prev.sets.map(s=>s.kg?`${s.kg}kg×${s.reps}`:`${s.reps}`).join(' · ');
+      prevEl.innerHTML=`<strong>Lần trước (${prev.date}):</strong> <span>${escapeText(summary)}</span>`;
+    }
+  }
+
+  // Gripper library banner
+  const libExit=$('kitGripperExit');
+  if(libExit)libExit.hidden=!appState.gripperLibrary;
+
   const equipment=[...new Set(list.map(e=>kitEquipment(e)))];$('studioEquipment').textContent=equipment.join(' · ');
-  $('kitTime').textContent=!list.length?'NGHỈ PHỤC HỒI':appState.timeSlot==='evening'?(personal.profile==='basic'?'BỔ TRỢ / TÙY CHỌN':ex.optional?'BỤNG NHẸ / TÙY CHỌN':'BỤNG CHÍNH / 4 BÀI'):'BUỔI CHÍNH / 30–40 PHÚT';
+  $('kitTime').textContent=appState.gripperLibrary?'THƯ VIỆN KÌM · 5 THẾ CẦM':!list.length?'NGHỈ PHỤC HỒI':appState.timeSlot==='evening'?(personal.profile==='basic'?'BỔ TRỢ / TÙY CHỌN':ex.optional?'BỤNG NHẸ / TÙY CHỌN':'BỤNG CHÍNH / 4 BÀI'):'BUỔI CHÍNH / 30–40 PHÚT';
   if(appState.timeSlot==='evening'&&personal.profile!=='basic')$('studioPlanNote').textContent='4 bài · T2 và T5: 2 hiệp/bài · Tối khác: nhẹ hoặc nghỉ · CN nghỉ';
+  else if(personal.kitMode!=='basic_kit')$('studioPlanNote').textContent=personal.profile==='basic'?'Lịch dự phòng · Toàn thân OT77 20 kg (3 buổi/tuần)':'Đẩy – Kéo – Chân · 6 buổi/tuần · Tối ưu Tạ OT77 20 kg';
   $('studioStart').setAttribute('onclick','kitContinue()');
+
+  const introChips=document.querySelector('.kit-intro > div');
+  if(introChips){
+    introChips.innerHTML=personal.kitMode!=='basic_kit'
+      ?'<span class="kit-chip-new">Tạ đa năng OT77 20 kg + Thanh nối</span><span>Bàn chống đẩy</span><span>2 tạ × 2 kg</span><span>Vòng dây đỏ</span><span>Kìm bóp tay</span>'
+      :'<span>Bàn chống đẩy</span><span>Vòng dây đỏ</span><span>2 tạ × 2 kg</span><span>Kìm bóp tay</span>';
+  }
+  const rail=document.querySelector('.studio-rail-note');
+  if(rail)rail.innerHTML=personal.kitMode!=='basic_kit'?'TẬP TẠI NHÀ<br><span>OT77 20kg · Bàn · Dây · Kìm</span>':'TẬP TẠI NHÀ<br><span>Bàn · Dây · 2 tạ · Kìm</span>';
 }
 const kitStudioRefresh=studioRefresh;
 studioRefresh=function(){kitStudioRefresh();kitSessionRefresh();};
@@ -46,26 +113,47 @@ function recordVariant(set,value){if(!['','standard','knee','mixed'].includes(va
 const kitSetTable=renderHevySetTable;
 renderHevySetTable=function(){
   const ex=getCurrentExercise(),el=$('hevySetTableBody');if(!el||ex?.animType!=='pushup')return kitSetTable();
+  const header=el.previousElementSibling;
+  if(header&&header.classList.contains('set-heading'))header.innerHTML='<span>HIỆP</span><span>THỰC TẾ</span><span>MỤC TIÊU</span><span>XONG</span>';
   el.innerHTML=Array.from({length:ex.sets},(_,i)=>{const s=i+1,key=`${ex.id}_${s}`,done=!!appState.completedSetsMap[key],actual=actualHistory[appState.todayKey]?.[key]??'',variant=variantHistory[appState.todayKey]?.[key]||'';
     return `<div class="set-row ${done?'set-done':''}"><span>Hiệp ${s}</span><label><span class="sr-only">Kết quả hiệp ${s}, lần</span><input type="number" min="0" max="999" inputmode="numeric" value="${actual}" placeholder="—" oninput="recordActual(${s},this.value)"> lần<select aria-label="Biến thể chống đẩy hiệp ${s}" onchange="recordVariant(${s},this.value)">${[['','Tư thế đã tập'],['standard','Thẳng người'],['knee','Chống gối'],['mixed','Có đổi sang gối']].map(([v,l])=>`<option value="${v}" ${variant===v?'selected':''}>${l}</option>`).join('')}</select></label><span class="set-target">${escapeText(ex.reps)}</span><button aria-label="${done?'Bỏ đánh dấu':'Hoàn thành'} hiệp ${s}" aria-pressed="${done}" onclick="toggleHevySet(${s})">${done?'✓':'Xong'}</button></div>`;
   }).join('');
 };
 const kitPlaylist=renderExercisePlaylist;
 renderExercisePlaylist=function(){kitPlaylist();const el=$('exerciseListContainer');if(!el?.querySelectorAll)return;[...el.querySelectorAll('.equipment-tag')].forEach((node,i)=>{node.textContent=kitEquipment(kitDay().exercises[i]);});};
+
+// Short clean day-strip labels so nothing truncates awkwardly on compact screens
+const kitPrevDays=renderDaySelector;
+renderDaySelector=function(){
+  kitPrevDays();
+  const grid=$('daySelectorGrid');if(!grid)return;
+  const days=getActiveScheduleDays();
+  [...grid.children].forEach((btn,i)=>{
+    const tagEl=btn.children[1];
+    if(tagEl&&days[i]){
+      const shortTag=days[i].tag.split(' • ')[0];
+      tagEl.textContent=shortTag;
+      tagEl.title=days[i].tag;
+    }
+  });
+};
+
 const kitMount=mountTrainingUI;
 mountTrainingUI=function(){
   kitMount();document.body.classList.add('kit-design');
-  const hero=$('studioHero'),intro=document.createElement('section');intro.className='kit-intro';intro.innerHTML='<p>THIẾT KẾ CHO BỘ DỤNG CỤ TẠI NHÀ</p><div><span>Bàn chống đẩy</span><span>Vòng dây đỏ</span><span>2 tạ × 2 kg</span><span>Kìm bóp tay</span></div>';hero.before(intro);
-  const review=document.querySelector('.coach-program');review.innerHTML='<summary>Vì sao lịch này dùng dụng cụ như vậy?</summary><div class="kit-audit"><p><b>Bàn → ngực & tay sau</b>Hai kiểu đặt tay có mục đích; không gán vạch vàng thành bài kéo lưng. Chọn chống gối khi form thẳng người không còn ổn.</p><p><b>Dây → lực chính cho kéo, đẩy vai, chân</b>Mỗi tay nắm một nhánh, không tự chập đôi. Màu đỏ không xác định chính xác lực: thay đổi theo loại dây và độ giãn.</p><p><b>Tạ 2 kg → vai giữa & vai sau</b>Cánh tay đòn dài giúp bài nâng ngang/mở vai có ích với tải nhỏ. Với chân, hai tạ chỉ là tải bổ trợ; cần theo dõi mức khó và tăng dần.</p><p><b>Kìm → lực bóp bàn tay</b>Tùy chọn cuối hai buổi kéo, sau bài tay trước. Mỗi hiệp làm đủ hai tay; không thay thế bài lưng hoặc cuốn tay.</p><p><b>Bụng → 4 bài, ưu tiên T2 và T5</b>T2 và T5: 2 hiệp mỗi bài. Tối khác có thể tập một vòng nhẹ hoặc nghỉ. Chủ nhật nghỉ.</p><p><b>Tăng dần theo kết quả</b>Khởi động khoảng 5 phút. Chọn mức còn làm thêm khoảng 2 lần chuẩn ở cuối hiệp. Đủ đầu trên khoảng lặp qua hai buổi mới tăng độ khó một yếu tố. Với 2 kg vẫn quá nhẹ, tạ sẽ có giới hạn; lịch không thay thế việc tăng tải khi cần.</p><p><b>Giới hạn dụng cụ</b>Chưa có kéo dọc như xà; không giả lập bằng neo cửa hoặc móc dây vào bàn. Lịch là khung theo dõi và điều chỉnh theo khả năng thực tế.</p></div><a href="https://acsm.org/resistance-training-guidelines-update-2026/" target="_blank" rel="noopener">Tham khảo ACSM 2026</a>';
+  const hero=$('studioHero'),intro=document.createElement('section');intro.className='kit-intro';intro.innerHTML='<p>THIẾT KẾ CHO BỘ DỤNG CỤ TẠI NHÀ</p><div><span class="kit-chip-new">Tạ đa năng OT77 20 kg + Thanh nối</span><span>Bàn chống đẩy</span><span>2 tạ × 2 kg</span><span>Vòng dây đỏ</span><span>Kìm bóp tay</span></div>';hero.before(intro);
+  const review=document.querySelector('.coach-program');review.innerHTML='<summary>Vì sao lịch này dùng dụng cụ như vậy?</summary><div class="kit-audit"><p><b>Tạ đa năng OT77 20 kg → tải chính có thể đo lường</b>Đẩy vai, kéo lưng 1 tay, cuốn tay, duỗi tay sau qua đầu và lắp thanh nối thành tạ đòn 14–20 kg cho Squat, RDL, Barbell Row, Nâng hông. Luôn siết chặt khóa ren trước hiệp.</p><p><b>Bàn chống đẩy → ngực &amp; tay sau</b>Tải theo trọng lượng cơ thể vẫn nặng và tự nhiên hơn nằm sàn đẩy tạ 10 kg. Chọn chống gối khi form thẳng người chưa ổn.</p><p><b>Cặp tạ 2 kg cũ → vai giữa &amp; vai sau</b>Dùng cố định cho Nâng ngang và Mở vai sau để đỡ phải tháo lắp bánh tạ OT77 giữa buổi.</p><p><b>Dây đỏ &amp; Kìm → khởi động &amp; cẳng tay</b>Dây đỏ dùng khởi động mở vai trước buổi đẩy/kéo (hoặc làm lịch dự phòng khi đổi sang Bộ cơ bản). Kìm bóp đặt cuối 2 buổi kéo.</p><p><b>Bụng → 4 bài, ưu tiên T2 và T5</b>T2 &amp; T5: 2 hiệp mỗi bài. T3, T4, T6, T7: bản nhẹ 1 hiệp hoặc nghỉ. Chủ nhật nghỉ.</p><p><b>Tăng tiến theo kết quả</b>Ghi mức tạ (kg) và số lần mỗi hiệp. Khi đạt đầu trên khoảng lặp với form tốt qua 2 buổi liên tiếp, tăng thêm 1–2 lần hoặc tăng 1–2 kg tạ.</p></div><a href="https://acsm.org/resistance-training-guidelines-update-2026/" target="_blank" rel="noopener">Tham khảo ACSM 2026</a>';
   const run=document.querySelector('.studio-runbar');run.querySelector('button').textContent='Lịch buổi';run.querySelector('button').setAttribute('aria-label','Xem lịch buổi tập');
-  const session=document.createElement('section');session.className='kit-session-head';session.innerHTML='<div><p id="kitTime"></p><strong id="kitSessionProgress"></strong><button onclick="kitSummary()">Tổng kết</button></div><div class="kit-progress-track"><i id="kitSessionBar"></i></div><nav id="kitQueue" aria-label="Các bài trong buổi"></nav>';run.after(session);
+  const session=document.createElement('section');session.className='kit-session-head';session.innerHTML='<div><p id="kitTime"></p><strong id="kitSessionProgress"></strong><button id="kitGripperExit" hidden onclick="exitGripperLibrary()">Thoát thư viện kìm</button><button onclick="kitSummary()">Tổng kết</button></div><div class="kit-progress-track"><i id="kitSessionBar"></i></div><nav id="kitQueue" aria-label="Các bài trong buổi"></nav>';run.after(session);
   const dose=document.createElement('p');dose.id='kitDose';dose.className='kit-dose';$('simExerciseTitle').after(dose);
+  const plateHint=document.createElement('div');plateHint.id='kitPlateHint';plateHint.className='kit-plate-hint';plateHint.hidden=true;$('hevySetTableBody').parentElement.before(plateHint);
+  const prevLog=document.createElement('div');prevLog.id='kitPrevLog';prevLog.className='kit-prev-log';prevLog.hidden=true;$('hevySetTableBody').before(prevLog);
   const side=document.createElement('p');side.id='kitSideNote';side.className='kit-side-note';$('hevySetTableBody').before(side);
   const completed=document.createElement('section');completed.id='kitDoneBanner';completed.className='kit-done';completed.hidden=true;$('hevySetTableBody').after(completed);
   const dock=document.createElement('nav');dock.className='kit-dock';dock.setAttribute('aria-label','Chuyển bài tập');dock.innerHTML='<button id="kitPrev" onclick="kitMove(-1)" aria-label="Bài trước">←</button><div><strong id="kitDockTitle"></strong><span id="kitDockSub"></span></div><button id="kitNext" onclick="kitMove(1)">Bài tiếp theo →</button>';document.body.append(dock);
   const dialog=document.createElement('dialog');dialog.id='kitSummaryDialog';dialog.className='kit-summary';dialog.innerHTML='<button class="kit-summary-close" onclick="kitCloseSummary()" aria-label="Đóng tổng kết">×</button><p>NHẬT KÝ BUỔI TẬP</p><h2 id="kitSummaryHeading"></h2><div id="kitSummaryBody"></div><div class="kit-summary-actions"><button onclick="kitCloseSummary()">Tiếp tục tập</button><button onclick="kitEndSession()">Về lịch buổi</button></div>';document.body.append(dialog);
-  document.querySelector('.studio-rail-note').innerHTML='TẬP TẠI NHÀ<br><span>Bàn · Dây · 2 tạ · Kìm</span>';
+  document.querySelector('.studio-rail-note').innerHTML='TẬP TẠI NHÀ<br><span>OT77 20kg · Bàn · Dây · Kìm</span>';
   $('slotEveningBtn').textContent='Bụng buổi tối';$('slotMorningBtn').textContent='Buổi chính';
-  const helper=document.createElement('p');helper.className='kit-session-help';helper.textContent='Khởi động nhẹ trước buổi chính. Với bài đơn bên, tập đủ hai bên rồi đánh dấu hiệp. Đánh dấu Xong chỉ khi bạn thực sự đã tập.';document.querySelector('.studio-log').prepend(helper);
-  kitSessionRefresh();renderHevySetTable();renderExercisePlaylist();
+  const helper=document.createElement('p');helper.className='kit-session-help';helper.textContent='Khởi động nhẹ 5 phút. Kiểm tra khóa ren OT77 trước mỗi hiệp; nhập mức tạ (kg) & số lần thực tế để theo dõi tăng tiến.';document.querySelector('.studio-log').prepend(helper);
+  kitSessionRefresh();renderHevySetTable();renderExercisePlaylist();renderDaySelector();
 };

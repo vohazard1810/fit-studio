@@ -6,3 +6,58 @@
 .kit-press-options{border:1px solid #c4d5be;border-radius:6px;background:#f0f4e9;padding:12px;margin-bottom:16px}.kit-press-options p{font-size:11px;line-height:1.7;color:#59704d;margin-bottom:8px}.kit-press-options>div{display:flex;gap:6px}.kit-press-options button{min-height:44px;padding:9px 12px;font-size:11px;border:1px solid #c6d1bd;border-radius:5px}.kit-press-options button[aria-pressed=true]{background:#245c52;color:white}
 .kit-core-note{border-top:1px solid #d6dfd0;padding-top:13px;margin-top:14px;color:#59724f;font-size:11px;line-height:1.8}.kit-core-note b{font-size:10px;letter-spacing:.06em}.kit-core-note p{margin-top:7px}.kit-core-note a{display:block;margin-top:9px;text-decoration:underline;color:#255e4b}
 @media(prefers-reduced-motion:reduce){.kit-design *{scroll-behavior:auto!important;transition:none!important}}
+
+/* OT77 20kg weight tracking, plate helper, nutrition custom log & 28-day workout heatmap */
+.kit-intro span.kit-chip-new{background:#245c52;border-color:#245c52;color:#fff;font-weight:600}
+.kit-plate-hint{margin:0 16px 12px;padding:11px 13px;border-radius:8px;background:#eef5ee;border:1px solid #bfd4c4;display:flex;flex-direction:column;gap:3px}
+.kit-plate-hint strong{font-size:12px;color:#1e4d3f}
+.kit-plate-hint span{font-size:11px;color:#4a6658;line-height:1.5}
+.kit-prev-log{margin:0 0 10px;padding:8px 11px;border-radius:6px;background:#f4f0e4;border-left:3px solid #245c52;font-size:11px;color:#334d44;display:flex;flex-wrap:wrap;gap:6px;align-items:baseline}
+.kit-prev-log strong{color:#1d4237;font-weight:700}
+.kit-prev-log span{font-family:'JetBrains Mono',monospace;font-size:11px}
+#kitGripperExit{background:#a73c32!important;color:#fff!important;border-color:#a73c32!important;font-weight:600}
+.set-weight-reps{display:flex;align-items:center;gap:4px;flex-wrap:nowrap}
+.set-weight-reps label{display:inline-flex;align-items:center;gap:3px;font-size:11px;color:#4a5d54}
+.set-weight-reps input{width:50px!important;min-height:40px!important;padding:4px 2px;font-family:'JetBrains Mono',monospace;font-weight:600}
+.set-weight-reps small{font-size:10px;color:#6c7d74}
+.set-x{font-size:11px;font-weight:700;color:#8a9b92}
+.kit-design .set-row-weighted{grid-template-columns:48px minmax(140px,1.35fr) minmax(60px,.8fr) 52px}
+@media(max-width:480px){
+  .kit-design .set-row-weighted{grid-template-columns:42px minmax(126px,1.4fr) 56px 46px;gap:4px}
+  .set-weight-reps input{width:42px!important;font-size:13px}
+  .set-weight-reps small{font-size:9px}
+}
+/* Interactive Nutrition rows & custom meal form */
+.meal-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;cursor:pointer;transition:background .15s}
+.meal-row:hover{background:#f7f9f4}
+.meal-row.meal-checked{background:#edf4ec}
+.meal-row-info{min-width:0;flex:1}
+.meal-toggle-btn{min-height:36px;padding:6px 11px;border-radius:7px;font-size:11px;font-weight:700;border:1px solid #c5d4c5;background:#fff;color:#245c52;white-space:nowrap;flex-shrink:0}
+.meal-toggle-btn.is-checked{background:#245c52;border-color:#245c52;color:#fff}
+.meal-del-btn{min-height:34px;padding:4px 10px;border-radius:6px;font-size:11px;font-weight:600;border:1px solid #e2c8c4;background:#fff;color:#a73c32;flex-shrink:0}
+.custom-meal-form{padding:14px 16px;background:#f7f9f4;border-top:1px solid #dce2d6;display:flex;flex-direction:column;gap:10px}
+.custom-meal-head{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:#203b39}
+.custom-meal-head button{font-size:11px;color:#7a5248;text-decoration:underline;min-height:32px;padding:4px}
+.custom-meal-inputs{display:grid;grid-template-columns:1.8fr .8fr .8fr auto;gap:6px}
+.custom-meal-inputs input{min-height:40px;padding:6px 10px;border:1px solid #cbd5ce;border-radius:6px;background:#fff;font-size:12px;min-width:0}
+.custom-meal-inputs button{min-height:40px;padding:6px 14px;border-radius:6px;background:#245c52;color:#fff;font-size:12px;font-weight:700;white-space:nowrap}
+@media(max-width:600px){
+  .custom-meal-inputs{grid-template-columns:1fr 1fr}
+  .custom-meal-inputs input:first-child{grid-column:1/-1}
+  .custom-meal-inputs button{grid-column:1/-1}
+}
+/* 28-day workout history heatmap in Progress tab */
+.history-panel{display:flex;flex-direction:column;gap:14px}
+.history-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.history-head h2{font-size:18px!important;font-weight:800;margin:0}
+.history-kpis{display:flex;gap:10px;flex-wrap:wrap}
+.history-kpis>div{background:#f3f6f0;border:1px solid #d7e0d4;border-radius:8px;padding:8px 12px;display:flex;flex-direction:column;min-width:96px}
+.history-kpis strong{font-family:'JetBrains Mono',monospace;font-size:16px;font-weight:800;color:#245c52}
+.history-kpis span{font-size:9px;letter-spacing:.08em;color:#66786e;margin-top:2px}
+.heat-grid{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:5px}
+@media(max-width:640px){.heat-grid{grid-template-columns:repeat(7,minmax(0,1fr))}}
+.heat-cell{aspect-ratio:1;border-radius:6px;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:600;border:1px solid #dde3da;color:#6b7c72;background:#f7f8f4}
+.heat-l1{background:#d4e8db;border-color:#b2d4be;color:#214e3d}
+.heat-l2{background:#6fa788;border-color:#539070;color:#fff}
+.heat-l3{background:#245c52;border-color:#1c4a42;color:#fff}
+.heat-today{box-shadow:0 0 0 2px #c87234}

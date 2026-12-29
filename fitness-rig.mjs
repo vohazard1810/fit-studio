@@ -1,7 +1,13 @@
 import * as T from './vendor/three.module.min.js';
 
 export const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
-export const MOTION_TYPES=['pushup','overhead_press','seated_row','bent_row','bicep_curl','squat','rdl','db_press','db_lateral','db_reverse_fly','db_split_squat','db_calf','glute_bridge','crunch','reverse_crunch','heel_touch','plank','gripper_1'];
+export const MOTION_TYPES=[
+  'pushup','overhead_press','seated_row','bent_row','bicep_curl','squat','rdl',
+  'db_press','db_lateral','db_reverse_fly','db_split_squat','db_calf',
+  'db_row','db_curl','db_hammer_curl','db_tricep_ext',
+  'bb_squat','bb_rdl','bb_row','bb_glute_bridge',
+  'glute_bridge','crunch','reverse_crunch','heel_touch','plank','gripper_1'
+];
 const UP=V(0,1,0),clamp=T.MathUtils.clamp;
 export const smooth=x=>{x=clamp(x,0,1);return x*x*x*(x*(x*6-15)+10);};
 export function motionPhase(phase,type){
@@ -12,11 +18,16 @@ export function motionPhase(phase,type){
 export function planPose(type,t,knee=false){
   t=clamp(t,0,1);const p={type,t,rotation:0,hip:V(0,.949,0),spine:[V(0,1,0),V(0,1,0),V(0,1,0)],ankles:[V(.15,.086,0),V(-.15,.086,0)],legPole:V(0,0,1),arms:'down',floor:false};
   if(['overhead_press','db_press'].includes(type))p.arms='press';
-  if(type==='bicep_curl')p.arms='curl';
+  if(['bicep_curl','db_curl'].includes(type))p.arms='curl';
+  if(type==='db_hammer_curl')p.arms='hammer';
+  if(type==='db_tricep_ext')p.arms='tricep-ext';
   if(type==='db_lateral')p.arms='lateral';
-  if(type==='squat'){p.hip.set(0,.949-.38*t,-.23*t);p.spine=p.spine.map(()=>V(0,1,.18*t).normalize());p.arms='rack';p.ankles=[V(.19,.086,.03),V(-.19,.086,.03)];}
-  if(['rdl','bent_row','db_reverse_fly'].includes(type)){
-    const hinge=type==='rdl'?t:1;p.hip.set(0,.949-.055*hinge,-.26*hinge);p.spine=p.spine.map(()=>V(0,Math.cos(.95*hinge),Math.sin(.95*hinge)));p.arms=type==='bent_row'?'row':type==='db_reverse_fly'?'fly':'down';
+  if(['squat','bb_squat'].includes(type)){p.hip.set(0,.949-.38*t,-.23*t);p.spine=p.spine.map(()=>V(0,1,.18*t).normalize());p.arms='rack';p.ankles=[V(.19,.086,.03),V(-.19,.086,.03)];}
+  if(['rdl','bb_rdl','bent_row','bb_row','db_reverse_fly'].includes(type)){
+    const hinge=['rdl','bb_rdl'].includes(type)?t:1;p.hip.set(0,.949-.055*hinge,-.26*hinge);p.spine=p.spine.map(()=>V(0,Math.cos(.95*hinge),Math.sin(.95*hinge)));p.arms=['bent_row','bb_row'].includes(type)?'row':type==='db_reverse_fly'?'fly':'down';
+  }
+  if(type==='db_row'){
+    p.hip.set(0,.88,-.18);p.spine=p.spine.map(()=>V(0,Math.cos(.85),Math.sin(.85)));p.ankles=[V(.17,.086,.26),V(-.17,.086,-.28)];p.arms='one-row';
   }
   if(type==='db_split_squat'){p.hip.set(0,.86-.23*t,0);p.ankles=[V(.12,.086,.38),V(-.12,.16,-.36)];}
   if(type==='db_calf'){
@@ -26,12 +37,12 @@ export function planPose(type,t,knee=false){
   if(type==='seated_row'){
     p.hip.set(0,.15,0);p.ankles=[V(.12,.09,.84),V(-.12,.09,.84)];p.legPole=V(0,1,0);p.arms='seated-row';p.floor=true;
   }
-  if(['crunch','reverse_crunch','heel_touch','glute_bridge'].includes(type)){
+  if(['crunch','reverse_crunch','heel_touch','glute_bridge','bb_glute_bridge'].includes(type)){
     p.rotation=-Math.PI/2;p.floor=true;p.hip.set(0,.16,0);p.spine=p.spine.map(()=>V(0,0,-1));p.legPole=V(0,1,0);p.ankles=[V(.12,.085,.54),V(-.12,.085,.54)];p.arms='mat';
     if(type==='crunch'){p.spine=[V(0,.03+.12*t,-1),V(0,.05+.23*t,-1),V(0,.06+.37*t,-1)].map(v=>v.normalize());p.arms='cross';}
     if(type==='reverse_crunch'){p.hip.set(0,.16+.07*t,-.025*t);p.spine=[V(0,-.18*t,-1),V(0,-.13*t,-1),V(0,-.08*t,-1)].map(v=>v.normalize());p.legMode='reverse';}
     if(type==='heel_touch'){const s=t*2-1;p.spine=[V(.04*s,.12,-1),V(.10*s,.17,-1),V(.18*s,.17,-1)].map(v=>v.normalize());p.ankles=[V(.14,.085,.23),V(-.14,.085,.23)];p.arms='heels';}
-    if(type==='glute_bridge'){p.hip.y=.16+.25*t;p.spine=p.spine.map(()=>V(0,-.55*t,-1).normalize());}
+    if(['glute_bridge','bb_glute_bridge'].includes(type)){p.hip.y=.16+.25*t;p.spine=p.spine.map(()=>V(0,-.55*t,-1).normalize());if(type==='bb_glute_bridge')p.arms='hip-bar';}
   }
   if(['plank','pushup'].includes(type)){
     p.rotation=Math.PI/2;p.floor=true;p.hip.set(0,type==='plank'?.28:.39-.15*t,0);p.spine=p.spine.map(()=>V(0,type==='plank'?.10:.32-.14*t,1).normalize());p.ankles=[V(.12,.1,-.84),V(-.12,.1,-.84)];p.legPole=V(0,1,0);p.arms=type;
@@ -92,16 +103,26 @@ export class FitnessRig{
       if(p.toes)this.point('foot_'+side,'ball_'+side,p.toes[i]);else this.aim('foot_'+side,'ball_'+side,p.rotation===Math.PI/2?V(0,-.6,-.8):p.legMode==='reverse'?V(0,.1,1):type==='db_split_squat'&&side==='r'?V(0,-.9,.435):V(0,-.45,.89));
       const s=this.position('upperarm_'+side),pole=V(sign*.2,0,-1);let target=s.clone().add(V(sign*.02,-.48,.05)),fingerDirection=V(0,-1,.1);
       if(p.arms==='press'){target=V(sign*(.28-.04*t),p.hip.y+.54+.44*t,.15-.10*t);pole.set(sign,0,0);fingerDirection.set(0,1,0);}
-      if(p.arms==='rack'){target=V(sign*.23,s.y+.03,s.z+.13);pole.set(0,-1,.4);fingerDirection.set(0,1,0);}
+      if(p.arms==='rack'){target=V(sign*.26,s.y+.03,s.z+.14);pole.set(0,-1,.4);fingerDirection.set(0,1,0);}
       if(p.arms==='row'||p.arms==='seated-row'){
-        target=p.arms==='seated-row'?V(sign*.18,.65-.1*t,.44-.32*t):s.clone().add(V(sign*.015,-.47+.26*t,.03-.30*t));pole.set(0,0,-1);fingerDirection.set(0,0,1);
+        target=p.arms==='seated-row'?V(sign*.18,.65-.1*t,.44-.32*t):s.clone().add(V(sign*.02,-.47+.26*t,.03-.30*t));pole.set(0,0,-1);fingerDirection.set(0,0,1);
       }
-      if(['curl','lateral','fly'].includes(p.arms)){
-        const a=p.arms==='curl'?0:.08+1.35*t,upper=p.arms==='curl'?V(0,-1,.015):V(sign*Math.sin(a),-Math.cos(a),.10).normalize();
-        this.aim('upperarm_'+side,'lowerarm_'+side,upper);this.aim('lowerarm_'+side,'hand_'+side,p.arms==='curl'?V(0,-Math.cos(2.25*t),Math.sin(2.25*t)):upper.clone().add(V(0,0,.14)).normalize());target=null;fingerDirection=p.arms==='curl'?V(0,-Math.cos(2.25*t),Math.sin(2.25*t)):upper;
+      if(p.arms==='one-row'){
+        if(i===0){target=this.position('calf_l').clone().add(V(0,.05,.02));pole.set(.2,0,-1);fingerDirection.set(0,-1,0);}
+        else{target=s.clone().add(V(-.02,-.45+.27*t,.02-.26*t));pole.set(0,0,-1);fingerDirection.set(0,0,1);}
+      }
+      if(p.arms==='tricep-ext'){
+        const ext=1-t;
+        target=V(sign*.065,p.hip.y+.68+.28*ext,-.12+.10*ext);pole.set(sign*.35,.2,.85);fingerDirection.set(0,1,0);
+      }
+      if(['curl','hammer','lateral','fly'].includes(p.arms)){
+        const isCurl=p.arms==='curl'||p.arms==='hammer';
+        const a=isCurl?0:.08+1.35*t,upper=isCurl?V(0,-1,.015):V(sign*Math.sin(a),-Math.cos(a),.10).normalize();
+        this.aim('upperarm_'+side,'lowerarm_'+side,upper);this.aim('lowerarm_'+side,'hand_'+side,isCurl?V(0,-Math.cos(2.25*t),Math.sin(2.25*t)):upper.clone().add(V(0,0,.14)).normalize());target=null;fingerDirection=isCurl?V(0,-Math.cos(2.25*t),Math.sin(2.25*t)):upper;
       }
       if(p.arms==='cross'){target=s.clone().add(V(-sign*.11,.12,.20));pole.set(sign,1,0);fingerDirection.set(-sign,0,.2);}
       if(p.arms==='mat'){target=s.clone().add(V(sign*.03,-.055,.47));pole.set(sign,-.05,0);fingerDirection.set(0,0,1);}
+      if(p.arms==='hip-bar'){target=V(sign*.24,p.hip.y+.08,p.hip.z+.06);pole.set(sign,-.4,0);fingerDirection.set(0,0,1);}
       if(p.arms==='heels'){const active=i?1-t:t;target=V(sign*(.21+.02*active),.18,p.ankles[i].z-.20-.09*(1-active));pole.set(sign,.1,0);fingerDirection.set(0,0,1);}
       if(p.arms==='plank'){
         this.aim('upperarm_'+side,'lowerarm_'+side,V(0,-1,0));this.aim('lowerarm_'+side,'hand_'+side,V(0,0,1));target=null;fingerDirection.set(0,0,1);
@@ -114,17 +135,18 @@ export class FitnessRig{
       if(p.floor)palm.set(0,-1,0);
       if(p.arms==='press'||p.arms==='rack')palm.set(0,0,1);
       if(p.arms==='curl')palm.set(0,Math.sin(2.25*t),Math.cos(2.25*t));
+      if(p.arms==='hammer')palm.set(-sign,0,0);
       if(p.arms==='lateral'||p.arms==='fly')palm.set(-sign*Math.cos(.08+1.35*t),-Math.sin(.08+1.35*t),0);
       this.orientPalm(side,palm);
-      const gripping=['overhead_press','seated_row','bent_row','bicep_curl','squat','rdl','db_press','db_lateral','db_reverse_fly','db_split_squat','db_calf','pushup','gripper_1'].includes(type);
-      if(gripping){
+      const gripping=['overhead_press','seated_row','bent_row','bicep_curl','squat','rdl','db_press','db_lateral','db_reverse_fly','db_split_squat','db_calf','db_row','db_curl','db_hammer_curl','db_tricep_ext','bb_squat','bb_rdl','bb_row','bb_glute_bridge','pushup','gripper_1'].includes(type);
+      if(gripping&&!(type==='db_row'&&i===0)){
         this.fingerCurl(side,type==='gripper_1'?.55+.40*t:.95);
         this.point('thumb_01_'+side,'thumb_02_'+side,this.position('index_02_'+side));
         this.point('thumb_02_'+side,'thumb_03_'+side,this.position('middle_02_'+side));
       }
     }
     this.scene.updateMatrixWorld(true);this.lastPose=p;
-    this.contacts={feet:['l','r'].map(s=>this.position('ball_'+s)),hands:['l','r'].map(s=>this.position('hand_'+s).lerp(this.position('middle_01_'+s),.75))};
+    this.contacts={feet:['l','r'].map(s=>this.position('ball_'+s)),hands:['l','r'].map(s=>this.position('hand_'+s).lerp(this.position('middle_01_'+s),.75)),hip:this.position('pelvis')};
     return this.contacts;
   }
 }
